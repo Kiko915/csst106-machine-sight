@@ -313,6 +313,12 @@ html.lenis body {
   background: none;
   padding: 0;
 }
+/* Show code exactly as typed: no ">=" to "≥" style ligatures */
+.prose-lab code,
+.prose-lab pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .prose-lab table {
   width: 100%;
   border-collapse: collapse;

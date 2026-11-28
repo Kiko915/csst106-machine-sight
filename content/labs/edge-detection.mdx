@@ -72,7 +72,28 @@ Add the original, Sobel and Canny images side by side and describe what each met
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+Both methods start from the same idea, the image gradient, but they produce very different edge maps.
+
+| | Sobel | Canny |
+| --- | --- | --- |
+| Output | Grayscale gradient magnitude (continuous values) | Binary map: edge or not |
+| Edge width | Thick, several pixels wide | Thin, one pixel wide |
+| Noise and texture | Responds to every intensity change, including noise and fine texture | Suppresses weak, isolated responses |
+| Thresholds | None; every pixel gets a strength | Two thresholds (100 and 200 in the lab) decide what counts as an edge |
+| Continuity | Edges fade where the contrast weakens | Hysteresis links weak edge pixels to strong ones, so edges stay connected |
+| Steps | One step: convolve and combine Gx and Gy | Several steps: blur, gradient, non-maximum suppression, double threshold, hysteresis |
+
+**Sobel** shows *how strongly* intensity changes at each pixel. In the side-by-side result, object outlines appear as bright, blurry bands, and textured areas such as road surfaces and building walls look grainy, because every small change produces some response.
+
+**Canny** actually uses a Sobel gradient internally, then cleans it up. Non-maximum suppression thins each band to its center line, and the double threshold with hysteresis keeps strong edges plus the weak edges connected to them. The result is a clean drawing of outlines with far less clutter.
+
+In short, Sobel is a measurement of edge strength that keeps detail and direction information, useful when the gradient values themselves matter. Canny is a decision about where edges are, better when clean, connected boundaries are needed, for example to find contours or object outlines. Canny's result depends on its thresholds: lowering them adds more edges and noise, raising them keeps only the strongest boundaries.
+
+</Answer>
 
 ## Conclusion
 

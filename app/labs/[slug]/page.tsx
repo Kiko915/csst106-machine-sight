@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { LABS, STATUS_LABEL, getLab, pad2 } from "@/lib/labs/meta";
 import { LabHeroTracker, SectionNav } from "@/components/lab/LabChrome";
 import { PrevNext } from "@/components/lab/PrevNext";
-import { Questions } from "@/components/lab/Questions";
+import { Answer, Fill, QuestionsNote } from "@/components/lab/Questions";
 import { Workbench } from "@/components/lab/workbench/Workbench";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -110,7 +110,18 @@ async function LabContent({ params }: Pick<PageProps<"/labs/[slug]">, "params">)
             </section>
 
             <article className="prose-lab mt-6">
-              <Content components={{ Workbench: () => <Workbench lab={lab} />, Questions: () => <Questions lab={lab} /> }} />
+              <Content
+                components={{
+                  Workbench: () => <Workbench lab={lab} />,
+                  QuestionsNote: () => <QuestionsNote lab={lab} />,
+                  Answer: ({ n, children }: { n: number; children: React.ReactNode }) => (
+                    <Answer lab={lab} n={n}>
+                      {children}
+                    </Answer>
+                  ),
+                  Fill,
+                }}
+              />
             </article>
 
             <PrevNext lab={lab} />

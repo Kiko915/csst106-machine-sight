@@ -75,7 +75,49 @@ Add the keypoint and match figures, the keypoint counts for each Hessian thresho
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+The Hessian threshold sets the **minimum blob response** a point must have to be kept as a keypoint, so it controls the number of keypoints:
+
+- **Higher threshold, fewer keypoints.** Only the strongest, most distinctive blobs survive. Detection and matching are faster and the keypoints are more stable, but small or low-contrast structures may be missed.
+- **Lower threshold, more keypoints.** Weaker responses are accepted too, including points caused by noise and fine texture. Coverage improves, but computation grows and more ambiguous points lead to more false matches.
+
+A threshold of about 300 to 500, such as the lab's 400, is a common balance between the two.
+
+Record your own counts here: at threshold 100 <Fill>number of keypoints</Fill>, at 400 <Fill>number of keypoints</Fill>, at 1000 <Fill>number of keypoints</Fill>.
+
+</Answer>
+
+<Answer n={2}>
+
+A **descriptor** is a vector of numbers that summarizes the appearance of the patch around a keypoint. In SURF it has **64 values** (128 in extended mode): the region around the keypoint, aligned to its dominant orientation, is divided into 4 × 4 subregions, and each stores four sums of Haar wavelet responses (Σdx, Σdy, Σ|dx|, Σ|dy|). The vector is normalized to unit length.
+
+Descriptors are important because a keypoint by itself is only a **location and scale**. To find the same point in another image, we need something comparable: two keypoints match when their descriptors are close in Euclidean distance. Because SURF descriptors are built relative to the keypoint's scale and orientation and are normalized, they stay similar when the image is **scaled, rotated or changes in contrast**.
+
+That makes them the basis for feature matching, image stitching and panoramas, object recognition, 3D reconstruction, and visual tracking.
+
+</Answer>
+
+<Answer n={3}>
+
+| | SIFT | SURF | ORB |
+| --- | --- | --- | --- |
+| Detector | Difference of Gaussians | Hessian determinant with box filters on an integral image | FAST corners with orientation |
+| Descriptor | 128 floats | 64 floats (128 extended) | 256-bit binary (rotated BRIEF) |
+| Matching | Euclidean (L2) | Euclidean (L2) | Hamming distance |
+| Speed | Slowest | Several times faster than SIFT | Fastest, suitable for real time |
+| Robustness | Most robust to scale, rotation and viewpoint | Close to SIFT, slightly less under large viewpoint changes | Rotation invariant, weaker under large scale changes and blur |
+| License | Patent expired in 2020; now in main OpenCV | Patented; OpenCV non-free contrib only | Free |
+
+**Detection**: SIFT usually finds very reliable keypoints across scales. SURF finds similar blob-like keypoints, often more of them at the same threshold. ORB detects corners, which are plentiful on textured and man-made scenes but less scale stable.
+
+**Speed**: SURF's integral image and box filters make it much faster than SIFT's Gaussian pyramid. ORB's binary descriptors and Hamming matching make it the fastest of the three, which is why it is popular on mobile devices and for real-time tracking.
+
+Record your measured times on the same image: SIFT <Fill>milliseconds and keypoints</Fill>, SURF <Fill>milliseconds and keypoints</Fill>, ORB <Fill>milliseconds and keypoints</Fill>.
+
+</Answer>
 
 ## Conclusion
 

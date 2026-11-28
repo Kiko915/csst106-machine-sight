@@ -81,7 +81,58 @@ Add the original, equalized and CLAHE images with their histograms, and your obs
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+Histogram equalization is an image processing technique that improves contrast by **redistributing pixel intensities across the whole available range**. It remaps the gray levels so the output histogram is spread out and as flat as possible, making dark details lighter and bright details distinguishable.
+
+</Answer>
+
+<Answer n={2}>
+
+Many images use only a narrow band of intensities because of poor lighting, under or overexposure, haze, or a camera with limited dynamic range. In such images details are present in the data but hard to see, because neighbouring regions have almost the same values.
+
+Equalization is needed to:
+
+- **reveal hidden detail** in dark or washed-out images,
+- **improve visibility** for people reading the image, as in medical scans or night surveillance,
+- **normalize lighting** before further computer vision steps, so edge detection, feature matching or face recognition behave more consistently across images taken in different conditions.
+
+</Answer>
+
+<Answer n={3}>
+
+1. **Compute the histogram**: count the pixels at each gray level, h(k) for k = 0 to 255.
+2. **Normalize** it into probabilities, p(k) = h(k) / N, where N is the number of pixels.
+3. **Compute the cumulative distribution function**, CDF(k) = p(0) + p(1) + … + p(k).
+4. **Map each level** to a new one, s_k = round(255 × CDF(k)). OpenCV's `equalizeHist` uses a version that stretches from the first non-zero CDF value so the darkest level present maps to 0.
+5. **Apply the mapping** to every pixel as a lookup table.
+
+Because the CDF rises fastest where the histogram has many pixels, frequent intensity levels get spread far apart while rare levels are squeezed together. That is what stretches contrast. For color images the same process is applied only to the luminance channel (Y in YUV or V in HSV) so the colors are not distorted.
+
+</Answer>
+
+<Answer n={4}>
+
+**CLAHE** (Contrast Limited Adaptive Histogram Equalization) improves on global equalization in two ways:
+
+1. **Adaptive**: the image is divided into small tiles, for example an 8 × 8 grid, and each tile is equalized using its own histogram. Contrast is enhanced locally, so a dark corner and a bright sky can both be improved in the same image.
+2. **Contrast limited**: before equalizing, each tile's histogram is **clipped** at a limit (the clip limit, such as 2.0). The clipped excess is redistributed evenly across all bins. This caps how steep the mapping can become, which prevents the strong noise amplification that plain equalization causes in flat regions.
+
+Finally, each pixel's new value is computed by **bilinear interpolation** between the mappings of the four nearest tiles, which removes visible block boundaries. In OpenCV this is `cv2.createCLAHE(clipLimit, tileGridSize).apply(gray)`.
+
+</Answer>
+
+<Answer n={5}>
+
+- **Medical imaging**: enhancing X-rays, CT and MRI scans so subtle structures such as small fractures or tissue boundaries become visible. CLAHE is widely used here.
+- **Night and low-light surveillance**: brightening dark CCTV footage to make faces, plates and movements easier to identify.
+- **Satellite and aerial imagery**: improving contrast in hazy or shadowed land, water and urban areas.
+- **Underwater and foggy images**: recovering detail lost to scattering and low contrast.
+- **Preprocessing for recognition**: normalizing lighting before face recognition or document OCR so the system works under varying conditions.
+
+</Answer>
 
 ## Conclusion
 

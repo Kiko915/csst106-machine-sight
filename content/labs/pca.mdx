@@ -90,7 +90,130 @@ Add the dataset shape, the Eigenface gallery, the classification report, the cum
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+The cumulative explained variance is the running sum of `pca.explained_variance_ratio_`. Plotted against the number of components, it rises steeply for the first components, which capture the large-scale variation between faces, then flattens as later components add only small amounts of variance.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+cumulative = np.cumsum(pca.explained_variance_ratio_)
+k90 = int(np.argmax(cumulative >= 0.90)) + 1
+
+plt.plot(range(1, len(cumulative) + 1), cumulative)
+plt.axhline(0.90, linestyle="--")
+plt.axvline(k90, linestyle="--")
+plt.xlabel("Number of components")
+plt.ylabel("Cumulative explained variance")
+plt.show()
+```
+
+The number of components needed for 90% is the first point where the curve crosses the 0.90 line. It is far fewer than the 1,850 original pixel features, which is why the reduced representation is enough for recognition.
+
+Components that retain 90% of the variance: <Fill>k90 from your plot</Fill>.
+
+</Answer>
+
+<Answer n={2}>
+
+The **first Eigenfaces** capture the largest, smoothest variations across all faces in the dataset:
+
+- **Lighting**: the first components typically look like faces lit from one side or from above, because illumination differences cause the most pixel variance in LFW photos.
+- **Overall face shape and position**: the outline of the head, jawline and the general placement of the eyes, nose and mouth.
+- **Background and hair**: broad bright or dark regions around the face.
+
+They look like blurry, ghost-like faces with large, low-frequency patterns.
+
+The **last Eigenfaces** (around components 148 to 150) capture the smallest variance. They look like **high-frequency noise**: speckled, grainy patterns with little recognizable facial structure. They encode fine details specific to individual images, such as small texture differences, compression artifacts and noise. They contribute very little to reconstructing a face and are the first information to discard.
+
+Describe what you see in your own gallery: <Fill>features visible in your first three and last three Eigenfaces</Fill>.
+
+</Answer>
+
+<Answer n={3}>
+
+Without whitening, PCA projects each centered face onto the components: z = Uᵀ(x − μ). The projected values along each component have variance equal to that component's eigenvalue λᵢ, so the first components have much larger values than the later ones.
+
+**Whitening** divides each projected component by the square root of its eigenvalue:
+
+z_white = Λ^(−1/2) Uᵀ (x − μ)
+
+so that every component has **unit variance**, and the components remain uncorrelated. The covariance of the whitened data is the identity matrix. In scikit-learn this is `PCA(whiten=True)`.
+
+This helps an SVM because the **RBF kernel is based on Euclidean distance** between samples. Without whitening, distances are dominated by the first few high-variance components, mostly lighting and pose, and the many smaller components that may hold identity information barely count. Whitening puts all 150 components on the same scale, so each contributes fairly, and the kernel's gamma parameter behaves consistently. The trade-off is that whitening also amplifies the low-variance components, which can include noise, so it works best when the number of components is chosen sensibly.
+
+</Answer>
+
+<Answer n={4}>
+
+Misclassified faces in an Eigenface system usually share visible causes:
+
+- **Lighting**: strong shadows or side lighting change pixel values more than identity does, and the leading Eigenfaces largely encode lighting, so the face is matched to someone photographed in similar light.
+- **Head pose**: Eigenfaces compare pixels at fixed positions. A turned or tilted head moves the eyes, nose and mouth to different pixels, so a non-frontal face looks unlike that person's frontal training images.
+- **Expression and occlusion**: smiling, open mouths, glasses, microphones or hands in front of the face change large pixel regions.
+- **Class imbalance**: in this LFW subset one person (George W. Bush) has far more images than the others, so ambiguous faces tend to be predicted as him even with balanced class weights.
+- **Low resolution**: at 50 × 37 pixels, fine identity cues are lost.
+
+**Hypothesis**: Eigenfaces are a linear, pixel-aligned representation dominated by lighting and pose variance, so faces whose lighting, angle or occlusions differ from the person's typical training images fall closer to another person in PCA space.
+
+Describe your misclassified examples: <Fill>true name, predicted name and visible cause for each failed face</Fill>.
+
+</Answer>
+
+<Answer n={5}>
+
+Images are extremely high dimensional; even a small 50 × 37 face has 1,850 features. Dimensionality reduction is important because it:
+
+- **reduces computation and memory**, making training and recognition faster,
+- **counters the curse of dimensionality**: in very high dimensions data becomes sparse and distances lose meaning, so models need far more samples,
+- **reduces overfitting** by removing redundant and noisy features,
+- **removes noise**, since small-variance directions often carry noise rather than signal,
+- **reveals structure** and allows visualization of data in two or three dimensions.
+
+</Answer>
+
+<Answer n={6}>
+
+The **first principal component** is the direction in feature space along which the data varies the most; it has the largest eigenvalue. The **second principal component** is the direction of the largest remaining variance subject to being **orthogonal** (perpendicular) to the first. Projections onto the two are uncorrelated, and the first always explains at least as much variance as the second. For faces, the first component often captures lighting, while the second captures the next most common variation, such as a different lighting direction or face shape.
+
+</Answer>
+
+<Answer n={7}>
+
+Keeping 100 of 1,000 dimensions keeps the directions with the most variance and discards the rest. What is lost is the **low-variance information**:
+
+- fine details and high-frequency texture, so reconstructions look smoother and blurrier,
+- small, localized features, such as a scar, freckles or a thin edge, that vary little across the whole dataset,
+- noise, which is usually a benefit.
+
+Because PCA is **unsupervised**, it keeps the directions of greatest variance, not the directions that best separate classes. A discarded low-variance direction could hold information useful for telling two people apart. Methods such as Linear Discriminant Analysis (Fisherfaces) address this by maximizing class separation instead.
+
+</Answer>
+
+<Answer n={8}>
+
+This is the **Eigenface** method:
+
+1. Collect aligned face images of the same size, convert to grayscale and **flatten** each into a vector.
+2. **Center** the data by subtracting the average face, then apply PCA to obtain the Eigenfaces.
+3. **Project** each training face onto the top k Eigenfaces, so every face becomes a short vector of k weights.
+4. To recognize a new face, project it the same way and **compare its weights** with the stored ones, using nearest neighbour or a classifier such as the SVM in this lab.
+5. Optionally, the **reconstruction error** tells whether an image is a face at all: non-faces reconstruct poorly from Eigenfaces.
+
+PCA makes this practical because comparing 150 weights is far cheaper and more robust than comparing 1,850 raw pixels.
+
+</Answer>
+
+<Answer n={9}>
+
+PCA finds directions of **variance around the mean**. The covariance matrix it decomposes, XᵀX / (n − 1), equals the true covariance only when each feature has zero mean.
+
+If the data is not centered, the first component points toward the **mean of the data** (for faces, the average brightness pattern) instead of the direction of greatest spread. The remaining components are then forced to be orthogonal to that direction and no longer describe the real variation. Centering ensures the components capture how faces **differ** from the average face, which is the information useful for recognition. scikit-learn's PCA centers the data automatically, and the average face is stored as `pca.mean_`.
+
+</Answer>
 
 ## Conclusion
 

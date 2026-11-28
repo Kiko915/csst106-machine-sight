@@ -62,7 +62,41 @@ Add your screenshots of the original, grayscale and manipulated images, the pixe
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+A digital image is a rectangular grid of **pixels** stored as an array of numbers. A grayscale image is a 2D array where each value is a brightness from 0 (black) to 255 (white) in 8-bit images. A color image adds a third dimension for the **channels**, so its shape is height × width × 3. In OpenCV that shape is what `img.shape` returns, and the channels are stored in **BGR** order.
+
+Because an image is just an array, manipulating it means operating on numbers:
+
+- **Reading or changing a pixel** is indexing: `img[y, x]` reads the value at row y, column x, and assigning to it changes the pixel.
+- **Cropping** a region of interest is slicing the array, `img[y1:y2, x1:x2]`.
+- **Resizing** builds a new grid and fills each pixel by interpolating from the nearest source pixels.
+- **Rotating by 90°** rearranges rows into columns, moving every pixel to an exact new position.
+- **Grayscale conversion** combines the three channels into one with a weighted sum, Y = 0.299 R + 0.587 G + 0.114 B.
+
+</Answer>
+
+<Answer n={2}>
+
+Each **channel** stores how much of one primary color (blue, green or red) is present at every pixel, and the color we see is the combination of the three values. Knowing which channel is which matters: OpenCV uses BGR, while most displays and libraries expect RGB, and mixing them swaps red and blue.
+
+**Pixel values** are the raw data every computer vision algorithm works on. Thresholding compares them with a cutoff, edge detection measures how quickly they change, histograms count them, and neural networks take them as input. Their range also carries meaning: 0 to 255 in 8-bit images, where low values are dark and high values bright.
+
+Channels can also be used separately. Converting to grayscale reduces the data to one third while keeping the structure needed for tasks like edge detection, and a single channel can isolate information, such as the green channel in plant analysis or the red channel in skin detection.
+
+</Answer>
+
+<Answer n={3}>
+
+- **Traffic monitoring**: cameras such as those used for no-contact apprehension crop the region around a vehicle, resize it and read the license plate with OCR.
+- **Document scanning**: phone scanner apps crop and rotate the page, convert it to grayscale and boost contrast before saving or reading the text.
+- **Medical imaging**: X-ray and CT images are cropped to a region of interest and their contrast adjusted so doctors can see small details.
+- **Manufacturing inspection**: cameras on production lines check product color, size and position to reject defective items.
+- **Face filters and photo editing**: social media apps resize, crop and recolor images in real time.
+
+</Answer>
 
 ## Conclusion
 

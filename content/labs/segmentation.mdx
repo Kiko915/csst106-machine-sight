@@ -90,7 +90,40 @@ Add the thresholding, region-based, edge-based and semantic results side by side
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+The four techniques differ in **what information they use** to decide which pixels belong together.
+
+**Thresholding** classifies each pixel by its intensity alone: foreground if it is above a threshold, background otherwise. The threshold can be fixed, chosen automatically by Otsu's method, or computed per neighbourhood (adaptive thresholding).
+
+- Advantage: very simple and fast, with no training needed. It works well on high-contrast images such as dark coins on light paper or printed documents.
+- Limitation: it ignores spatial relationships and fails when objects and background share intensities or when lighting is uneven (adaptive thresholding only partly fixes this).
+
+**Region-based segmentation** groups neighbouring pixels that are similar. Region growing expands from seed points while pixels stay within a similarity criterion; watershed floods the gradient image from markers and draws boundaries where regions meet.
+
+- Advantage: produces connected, coherent regions using spatial information, and watershed can separate touching objects.
+- Limitation: results depend heavily on seed or marker selection, and it is prone to over-segmentation (too many small regions) or leaking into the background; it is also slower than thresholding.
+
+**Edge-based segmentation** finds the boundaries between regions with an edge detector such as Canny, then forms regions from closed contours.
+
+- Advantage: gives precise, sharp boundaries for objects with clear outlines.
+- Limitation: sensitive to noise and weak edges; gaps in the edges leave contours open, so regions cannot be filled without extra processing.
+
+**Semantic segmentation** uses a deep neural network (such as DeepLab or U-Net) trained on labeled data to assign a **class label to every pixel**, for example road, person, car, sky.
+
+- Advantage: understands the meaning of the scene and handles complex natural images where classical methods fail.
+- Limitation: requires large annotated training datasets and significant computation (often a GPU), only recognizes the classes it was trained on, and does not separate individual objects of the same class (that needs instance segmentation).
+
+| Technique | Uses | Advantage | Limitation |
+| --- | --- | --- | --- |
+| Thresholding | Pixel intensity | Simple and fast | Fails with uneven lighting or overlapping intensities |
+| Region-based | Similarity between neighbouring pixels | Connected regions, separates touching objects | Seed sensitivity, over-segmentation |
+| Edge-based | Intensity discontinuities | Precise boundaries | Noise sensitivity, broken contours |
+| Semantic | Learned features from training data | Understands scene meaning | Needs labeled data and heavy computation |
+
+</Answer>
 
 ## Conclusion
 

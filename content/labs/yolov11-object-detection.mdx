@@ -79,7 +79,27 @@ Add the real-time detection results, sample annotations from your dataset, the t
 
 ## Questions
 
-<Questions />
+<QuestionsNote />
+
+<Answer n={1}>
+
+**Object detection** is a computer vision task that finds **every object of interest in an image**, telling **what** each object is and **where** it is. Its output is a list of detections, each with a class label, a confidence score and a bounding box.
+
+**Image classification** assigns a label (or a probability for each label) to the **whole image**. It answers "what is in this picture?" but not where, and not how many.
+
+| | Image classification | Object detection |
+| --- | --- | --- |
+| Output | One label per image | A box, a label and a confidence per object |
+| Location | No | Yes |
+| Multiple objects | Only the dominant one | All of them, each counted separately |
+| Training data | One label per image | Bounding box annotations for every object |
+| Example models | ResNet, MobileNet | YOLOv11, Faster R-CNN |
+
+**Real-world example: a traffic camera on a busy road.** A classifier looking at a frame might output "traffic scene" or "contains a jeepney". That is not enough to manage traffic. A detector such as YOLOv11 returns a box for every jeepney, car, motorcycle and pedestrian. With those locations the system can **count vehicles** per lane, measure congestion, check whether a vehicle stopped past the pedestrian lane, or alert when a person crosses outside the crosswalk. The difference is between knowing a scene contains vehicles and knowing exactly which vehicles are where.
+
+Detection is harder than classification: the model must localize objects of different sizes, handle overlapping objects, and be trained on images where every object has been annotated with a box, as in Part 2 of this lab.
+
+</Answer>
 
 ## Conclusion
 
