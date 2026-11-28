@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { use, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { ctl } from "../director";
@@ -67,7 +67,7 @@ function buildGeometry(d: FieldData) {
 }
 
 /**
- * About 12k pixels of the source image (four layers deep) rendered as GPU
+ * About 12k pixels of the hero photo (four layers deep) rendered as GPU
  * points. All motion between chapters happens in the vertex shader; this
  * component only feeds it uniforms from the director.
  */
@@ -78,7 +78,8 @@ export function PixelField() {
   const fw = compact ? 80 : 128;
   const fh = compact ? 60 : 96;
 
-  const data = useMemo(() => getFieldData(fw, fh), [fw, fh]);
+  // Suspends until the photo has loaded and been analyzed (cached promise)
+  const data = use(getFieldData(fw, fh));
   const geometry = useMemo(() => buildGeometry(data), [data]);
   const material = useMemo(() => {
     const e3 = data.eigvec[2];

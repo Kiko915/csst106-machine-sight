@@ -4,7 +4,7 @@
 
 Every laboratory activity has its own page with objectives, theory, procedure, results and conclusion, plus a live **workbench** that runs the technique on sample images, your own uploads, a video file or the webcam. All processing happens in the browser: nothing is uploaded to a server.
 
-The home page is a scroll-driven 3D story that follows light through a machine vision camera, from lens to sensor to pixels. Each chapter of that story introduces one lab, and its 3D scene is computed from a real image: the edge chapter lights pixels by Sobel magnitude, the histogram chapter stacks every pixel into its intensity bin, the PCA chapter draws the true principal axes of the image colors, and the segmentation chapter separates its k-means clusters.
+The home page is a scroll-driven 3D story that follows light through a machine vision camera, from lens to sensor to pixels. Each chapter of that story introduces one lab, and its 3D scene is computed from a real photograph of a Quezon City street: the edge chapter lights pixels by Sobel magnitude, the histogram chapter stacks every pixel into its intensity bin, the PCA chapter draws the true principal axes of the image colors, and the segmentation chapter separates its k-means clusters.
 
 ## Laboratory activities
 
@@ -41,7 +41,7 @@ lib/labs/meta.ts         lab registry: order, titles, objectives, status
 lib/labs/modules/        workbench module definitions (parameters)
 lib/labs/processors/     image processing functions, run in the worker
 lib/workers/             the computer vision Web Worker and its loader table
-lib/cv/                  procedural sample images
+lib/cv/                  sample photos, credits and image loading
 components/scene/        WebGL: the procedural camera, the Pixel Field, overlays
 components/home/         home page chapters and scroll wiring
 components/lab/          lab page template and the workbench
@@ -74,6 +74,21 @@ Use **Save figure for report** in the workbench to export input and output side 
 - three.js through React Three Fiber, GSAP ScrollTrigger and SplitText, Lenis
 - Comlink Web Worker for image processing
 - MDX for lab content
+
+## Image credits
+
+Sample photographs are from Wikimedia Commons, resized to 1280 px wide.
+
+| Photo | Author | License |
+| --- | --- | --- |
+| [Street, Quezon City](https://commons.wikimedia.org/wiki/File:01229jfWelcome_Rotonda_Quezon_City_Avenue_E._Rodriguez,_Sr._Espa%C3%B1a_Extension_Barangaysfvf_09.jpg) | Judgefloro | Public domain |
+| [Crosswalk](https://commons.wikimedia.org/wiki/File:7612Kapampangan_pedestrians_crossing_roads_or_streets_45.jpg) | Judgefloro | CC0 1.0 |
+| [Night traffic](https://commons.wikimedia.org/wiki/File:Cars_are_driving_down_the_street_at_night_2025.jpg) | Pattaya Patrol | CC BY-SA 4.0 |
+| [Pedestrians](https://commons.wikimedia.org/wiki/File:A_photo_in_2018_of_rear_facades_of_modern_architecture_in_Amsterdam_city,_free_download;_location_is_behind_Oosterdokseiland._Fons_Heijnsbroek,_street_photography_of_The_Netherlands_in_high_resolution;_free_image_CC0.tif) | Fons Heijnsbroek | CC0 1.0 |
+| [Window grid](https://commons.wikimedia.org/wiki/File:Windows_of_the_Frost_Building_(Toronto,_Canada).jpg) | Maksim Sokolov (maxergon.com) | CC BY-SA 4.0 |
+| [Coins](https://commons.wikimedia.org/wiki/File:Coins_left_on_table.jpg) | miguesmart | Public domain |
+
+The boxes drawn in the home page detection chapter are hand-annotated ground truth for the street photo, not model output.
 
 ## Author
 

@@ -60,6 +60,9 @@ export default function SceneRoot() {
       <Director />
       <Suspense fallback={null}>
         <VisionCamera />
+      </Suspense>
+      {/* The field waits for its photo without holding up the camera */}
+      <Suspense fallback={null}>
         <PixelField />
       </Suspense>
     </Canvas>

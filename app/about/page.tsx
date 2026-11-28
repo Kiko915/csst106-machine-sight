@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/lib/site";
+import { PHOTOS } from "@/lib/cv/photos";
 
 export const metadata: Metadata = {
   title: "About",
@@ -28,7 +29,7 @@ export default function About() {
                 {site.name} compiles the {site.course} {site.courseTitle} laboratory activities into a single web application, so every activity can be opened, run and checked in one place.
               </p>
               <p>
-                The home page follows light through a machine vision camera, from lens to sensor to pixels, and each chapter of that journey introduces one lab. The 3D scenes are computed from a real image: the edge chapter lights pixels by Sobel magnitude, the histogram chapter stacks every pixel into its intensity bin, and the PCA chapter draws the true principal axes of the image colors.
+                The home page follows light through a machine vision camera, from lens to sensor to pixels, and each chapter of that journey introduces one lab. The 3D scenes are computed from a real photograph of a Quezon City street: the edge chapter lights pixels by Sobel magnitude, the histogram chapter stacks every pixel into its intensity bin, and the PCA chapter draws the true principal axes of the photo&apos;s colors. The boxes in the detection chapter are hand-annotated; Lab 6 runs the real detector.
               </p>
               <p>
                 Each lab page carries its objectives, theory, procedure, results and conclusion, together with a workbench where the technique runs live on sample images, your own uploads, a video file or the webcam. The workbench exports figures with their settings for the printed laboratory report.
@@ -43,6 +44,34 @@ export default function About() {
               </div>
             ))}
           </dl>
+        </div>
+
+        <div className="mx-auto mt-24 max-w-[1200px]">
+          <h2 className="t-label">Image credits</h2>
+          <p className="t-body mt-3 max-w-[60ch] !text-mute-2">
+            Sample photographs come from Wikimedia Commons and are resized to 1280 pixels wide. Thank you to their authors.
+          </p>
+          <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+            {PHOTOS.map((p) => (
+              <li key={p.id} className="border-t border-mute/60 pt-3">
+                <p className="t-body !text-ink-strong">{p.label}</p>
+                <p className="t-meta mt-1">
+                  {p.credit.author},{" "}
+                  {p.credit.licenseUrl ? (
+                    <a href={p.credit.licenseUrl} target="_blank" rel="noreferrer" className="underline decoration-mute underline-offset-2 hover:text-accent">
+                      {p.credit.license}
+                    </a>
+                  ) : (
+                    p.credit.license
+                  )}
+                  ,{" "}
+                  <a href={p.credit.source} target="_blank" rel="noreferrer" className="underline decoration-mute underline-offset-2 hover:text-accent">
+                    source
+                  </a>
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <SiteFooter />

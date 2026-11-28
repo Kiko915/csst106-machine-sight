@@ -1,5 +1,6 @@
 /**
- * Everything the Pixel Field needs, derived from one small RGB image.
+ * Everything the Pixel Field needs, derived from one real photograph
+ * (lib/cv/photos.ts) downsampled to the field resolution.
  *
  * These are real (if compact) computer vision passes, not illustrations:
  * the edge chapter lights pixels by Sobel magnitude, the histogram chapter
@@ -9,7 +10,7 @@
  * marks local maxima of the Hessian determinant.
  */
 
-import { SCENE_OBJECTS, streetSceneSmall, type SceneObject } from "@/lib/cv/scene";
+import { HERO_OBJECTS, HERO_PHOTO, loadImageElement, resample, type AnnotatedObject } from "@/lib/cv/photos";
 
 export const HIST_BINS = 48;
 export const HIST_DEPTH = 6;
@@ -32,19 +33,38 @@ export type FieldData = {
   eigvec: number[][];
   eigval: number[];
   keypoints: Keypoint[];
-  objects: SceneObject[];
+  objects: AnnotatedObject[];
 };
 
-let cache: FieldData | null = null;
-let cacheKey = "";
+const cache = new Map<string, Promise<FieldData>>();
 
-export function getFieldData(width: number, height: number): FieldData {
+/** A neutral gradient, used only if the photo cannot be loaded. */
+function fallbackImage(w: number, h: number) {
+  const img = new ImageData(w, h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const v = 40 + (160 * y) / h + 30 * Math.sin(x / 6);
+      img.data[i] = v;
+      img.data[i + 1] = v * 0.95;
+      img.data[i + 2] = v * 1.05;
+      img.data[i + 3] = 255;
+    }
+  return img;
+}
+
+/** Load the hero photo once per field size and analyze it. */
+export function getFieldData(width: number, height: number): Promise<FieldData> {
   const key = `${width}x${height}`;
-  if (cache && cacheKey === key) return cache;
-  const img = streetSceneSmall(width, height);
-  cache = analyze(img);
-  cacheKey = key;
-  return cache;
+  let p = cache.get(key);
+  if (!p) {
+    p = loadImageElement(HERO_PHOTO.src)
+      .then((img) => resample(img, width, height))
+      .catch(() => fallbackImage(width, height))
+      .then(analyze);
+    cache.set(key, p);
+  }
+  return p;
 }
 
 function analyze(img: ImageData): FieldData {
@@ -186,7 +206,7 @@ function analyze(img: ImageData): FieldData {
     eigvec: vectors,
     eigval: values,
     keypoints: hessianKeypoints(lum, width, height, 28),
-    objects: SCENE_OBJECTS,
+    objects: HERO_OBJECTS,
   };
 }
 

@@ -13,7 +13,7 @@ export const S2 = { scale: 0.86, height: 1.15, tilt: -1.02 };
 export const S3 = { width: 7.2, height: 3.9, depth: 0.9, rotY: 0.42, rotX: 0.22, y: 0.45 };
 export const S4A = { scale: 0.56, rotY: 0.26, x: -2.2, y: 0.05 };
 export const S4B = { scale: 0.42, rotZ: 0.32, rotY: -0.3, x: 2.3, y: -0.12 };
-export const S5 = { scale: 4.2, rotX: 0.38, rotY0: 0.55, spin: 0.12 };
+export const S5 = { scale: 3.3, rotX: 0.38, rotY0: 0.55, spin: 0.12 };
 export const S7 = { scale: 0.74, spacing: 0.85, rotY: -0.62, rotX: -0.16 };
 
 export type V3 = [number, number, number];

@@ -5,7 +5,8 @@ import type { LabMeta } from "@/lib/labs/meta";
 import { pad2 } from "@/lib/labs/meta";
 import { moduleForLab } from "@/lib/labs/modules";
 import { defaultParams, type LabOutput, type ParamValue, type Params } from "@/lib/labs/types";
-import { SAMPLES, decodeImageFile, renderSample } from "@/lib/cv/samples";
+import { SAMPLES, decodeImageFile, loadSample as decodeSample, paintSample } from "@/lib/cv/samples";
+import type { PhotoCredit } from "@/lib/cv/photos";
 import { getCvWorker, Comlink } from "@/lib/workers/client";
 import { ParamControls, PanelTitle, Segmented } from "./Controls";
 import { Viewer, type ViewMode, type ViewerHandle } from "./Viewer";
@@ -34,11 +35,9 @@ export function Workbench({ lab }: { lab: LabMeta }) {
   const [tab, setTab] = useState<SourceTab>("sample");
   const [sampleId, setSampleId] = useState(SAMPLES[0].id);
   const [sourceLabel, setSourceLabel] = useState(SAMPLES[0].label);
-  // The first sample is painted on the client only; the server renders the
-  // empty viewer and the canvas fills in after hydration.
-  const [still, setStill] = useState<ImageData | null>(() =>
-    typeof document === "undefined" ? null : renderSample(SAMPLES[0]),
-  );
+  const [credit, setCredit] = useState<PhotoCredit | null>(SAMPLES[0].credit ?? null);
+  const [still, setStill] = useState<ImageData | null>(null);
+  const sampleRequest = useRef(0);
   const [live, setLive] = useState<"webcam" | "video" | null>(null);
   const [info, setInfo] = useState<RunInfo | null>(null);
   const [active, setActive] = useState(0);
@@ -150,15 +149,40 @@ export function Workbench({ lab }: { lab: LabMeta }) {
   }, []);
 
   const loadSample = useCallback(
-    (id: string) => {
+    async (id: string) => {
       const sample = SAMPLES.find((s) => s.id === id) ?? SAMPLES[0];
+      const request = ++sampleRequest.current;
       stopLive();
       setSampleId(sample.id);
       setSourceLabel(sample.label);
-      setStill(renderSample(sample));
+      setCredit(sample.credit ?? null);
+      try {
+        const img = await decodeSample(sample);
+        // Ignore a slow load if another sample was chosen meanwhile
+        if (request === sampleRequest.current) setStill(img);
+      } catch {
+        if (request === sampleRequest.current) setError("Could not load that sample image.");
+      }
     },
     [stopLive],
   );
+
+  // The first photo loads on the client after hydration (its label and
+  // credit are already the initial state)
+  useEffect(() => {
+    let alive = true;
+    decodeSample(SAMPLES[0]).then(
+      (img) => {
+        if (alive && sampleRequest.current === 0) setStill(img);
+      },
+      () => {
+        if (alive) setError("Could not load the sample image.");
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => () => stopLive(), [stopLive]);
 
@@ -176,8 +200,10 @@ export function Workbench({ lab }: { lab: LabMeta }) {
     }
     try {
       stopLive();
+      sampleRequest.current += 1;
       setStill(await decodeImageFile(file));
       setSourceLabel(file.name);
+      setCredit(null);
     } catch {
       setError("Could not decode that image.");
     }
@@ -318,23 +344,28 @@ export function Workbench({ lab }: { lab: LabMeta }) {
                     <button
                       key={s.id}
                       type="button"
-                      onClick={() => loadSample(s.id)}
+                      onClick={() => void loadSample(s.id)}
                       title={s.caption}
                       className={`group cursor-pointer text-left transition-colors active:translate-y-px ${on ? "" : "opacity-70 hover:opacity-100"}`}
                     >
-                      <span className={`block border ${on ? "border-accent" : "border-mute"}`}>
-                        <canvas
-                          width={160}
-                          height={120}
-                          aria-hidden
-                          className="block aspect-[4/3] w-full bg-bg-raised"
-                          ref={(el) => {
-                            if (el && !el.dataset.drawn) {
-                              el.getContext("2d")!.putImageData(renderSample(s, 160, 120), 0, 0);
-                              el.dataset.drawn = "1";
-                            }
-                          }}
-                        />
+                      <span className={`block overflow-hidden border ${on ? "border-accent" : "border-mute"}`}>
+                        {s.src ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={s.src} alt="" loading="lazy" decoding="async" className="block aspect-[4/3] w-full bg-bg-raised object-cover" />
+                        ) : (
+                          <canvas
+                            width={160}
+                            height={120}
+                            aria-hidden
+                            className="block aspect-[4/3] w-full bg-bg-raised"
+                            ref={(el) => {
+                              if (el && !el.dataset.drawn) {
+                                paintSample(s, el);
+                                el.dataset.drawn = "1";
+                              }
+                            }}
+                          />
+                        )}
                       </span>
                       <span className={`t-meta mt-1 block ${on ? "!text-accent" : ""}`}>{s.label}</span>
                     </button>
@@ -392,6 +423,14 @@ export function Workbench({ lab }: { lab: LabMeta }) {
           <p className="t-meta mt-4">
             Source <span className="text-ink">{sourceLabel}</span>
           </p>
+          {credit && !live ? (
+            <p className="t-meta mt-1">
+              Photo by {credit.author},{" "}
+              <a href={credit.source} target="_blank" rel="noreferrer" className="underline decoration-mute underline-offset-2 hover:text-accent">
+                {credit.license}
+              </a>
+            </p>
+          ) : null}
           {error ? (
             <p role="alert" className="t-body mt-3 border-l border-accent pl-3 !text-[12px] !text-ink">
               {error}

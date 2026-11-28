@@ -34,11 +34,11 @@ Segment an image with each method and overlay the mask on the original.
 
 ## Procedure
 
-1. Load the **Shapes** sample and apply global thresholds of 64, 128 and 192.
+1. Load the **Coins** sample and apply global thresholds of 64, 128 and 192.
 2. Apply Otsu's method and record the threshold it chooses.
-3. Load **Underexposed** and compare global, Otsu and adaptive thresholding (block sizes 11 and 31, C = 2).
-4. Segment **Street at dusk** with k-means for k = 2, 3, 5 and 8 and describe what each cluster captures.
-5. Separate touching objects with marker-based watershed and show the boundaries.
+3. Load **Night traffic** and compare global, Otsu and adaptive thresholding (block sizes 11 and 31, C = 2).
+4. Segment **Street, Quezon City** with k-means for k = 2, 3, 5 and 8 and describe what each cluster captures.
+5. Separate the touching coins with marker-based watershed and show the boundaries.
 6. Extract contours from the best binary mask and list the area of each region.
 7. Repeat steps 2 to 6 with your own photograph or a webcam frame.
 8. Save mask overlays for the report.
