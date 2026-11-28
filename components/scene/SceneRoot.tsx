@@ -1,0 +1,63 @@
+"use client";
+
+import { Suspense, useEffect } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { gsap } from "gsap";
+import { story, useUI } from "@/lib/scroll/state";
+import { ctl, direct } from "./director";
+import { VisionCamera } from "./camera/VisionCamera";
+import { PixelField } from "./field/PixelField";
+
+/**
+ * Rendering runs on demand: the GSAP ticker requests a frame whenever any 3D
+ * content can be on screen, and stops once a lab page has scrolled past its
+ * hero, so the workbench gets the GPU to itself.
+ */
+function FrameDriver() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const tick = () => {
+      const idle =
+        story.mode === "lab" && story.labHeroOut >= 0.99 && ctl.field.opacity < 0.01 && ctl.cam.opacity < 0.01;
+      if (!idle) invalidate();
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, [invalidate]);
+  return null;
+}
+
+function Director() {
+  const size = useThree((s) => s.size);
+  // Priority -1 runs before the scene components read ctl this frame
+  useFrame((state, dt) => direct(state.clock.elapsedTime, Math.min(dt, 0.1), size.width / size.height), -1);
+  return null;
+}
+
+export default function SceneRoot() {
+  const setSceneReady = useUI((s) => s.setSceneReady);
+
+  return (
+    <Canvas
+      flat
+      dpr={[1, 1.5]}
+      frameloop="demand"
+      camera={{ position: [0, 0, 10], fov: 35, near: 0.1, far: 100 }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      eventSource={typeof document !== "undefined" ? document.body : undefined}
+      eventPrefix="client"
+      onCreated={(state) => {
+        setSceneReady();
+        if (process.env.NODE_ENV !== "production") (window as unknown as { __r3f: unknown }).__r3f = state;
+      }}
+      fallback={null}
+    >
+      <FrameDriver />
+      <Director />
+      <Suspense fallback={null}>
+        <VisionCamera />
+        <PixelField />
+      </Suspense>
+    </Canvas>
+  );
+}

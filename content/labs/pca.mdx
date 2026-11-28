@@ -1,0 +1,57 @@
+## Theory
+
+**Principal Component Analysis** finds a new set of axes for a dataset, ordered by how much of the data's variance each one explains. Keeping only the first few axes reduces dimensionality while losing as little information as possible.
+
+Given n samples with d features in a matrix X:
+
+1. Subtract the mean μ of each feature to center the data.
+2. Compute the covariance matrix C = Xᵀ X / (n − 1), a d × d symmetric matrix.
+3. Solve C v = λ v. The eigenvectors v are the **principal components**; each eigenvalue λ is the variance along its component.
+4. Sort by eigenvalue. The **explained variance ratio** of component i is λᵢ / Σλ.
+
+Projecting onto the top k components gives Y = X V_k, and the data can be approximately rebuilt as X̂ = Y V_kᵀ + μ.
+
+### PCA for image compression
+
+Treat each row of an H × W grayscale image as a sample with W features. Keeping k components stores the projected rows (H × k), the components (k × W) and the mean (W), instead of H × W values. A **scree plot** of the eigenvalues shows how quickly the variance is captured, which guides the choice of k.
+
+Reconstruction quality is measured with the mean squared error and the **peak signal-to-noise ratio**:
+
+PSNR = 10 log₁₀(255² / MSE) dB
+
+Higher PSNR means a closer reconstruction; above roughly 30 dB the difference is hard to see.
+
+### PCA on color
+
+The pixels of a color image form a cloud of points in RGB space. Its first principal component usually runs along brightness, and the others capture the main color contrasts in the scene. The home page's PCA chapter draws this cloud and its axes for the sample image.
+
+A classic application is **Eigenfaces** (Turk and Pentland, 1991), where face images are compressed into a small set of principal "face" components for recognition.
+
+## Workbench
+
+Compress an image with a chosen number of components and compare the reconstruction.
+
+<Workbench />
+
+## Procedure
+
+1. Load **Street at dusk**, convert it to grayscale and compute the row covariance matrix and its eigen decomposition.
+2. Plot the scree plot and the cumulative explained variance.
+3. Reconstruct the image with k = 5, 10, 20, 50 and 100 components.
+4. For each k, record the compression ratio, MSE and PSNR in a table.
+5. Find the smallest k that explains 95% of the variance and view its reconstruction.
+6. Plot the image's RGB pixels as a 3D point cloud with its three principal axes.
+7. Repeat steps 1 to 5 with your own photograph.
+8. Save the reconstructions and the scree plot.
+
+## Results and Discussion
+
+<Callout kind="todo">
+Add your table and figures: how PSNR changed with k, where the scree plot levelled off, and what visual artifacts appeared at low k.
+</Callout>
+
+## Conclusion
+
+<Callout kind="todo">
+Summarize how PCA reduces dimensionality and what it costs, in your own words.
+</Callout>
