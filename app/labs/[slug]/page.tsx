@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { LABS, STATUS_LABEL, getLab, pad2 } from "@/lib/labs/meta";
 import { LabHeroTracker, SectionNav } from "@/components/lab/LabChrome";
 import { PrevNext } from "@/components/lab/PrevNext";
+import { Questions } from "@/components/lab/Questions";
 import { Workbench } from "@/components/lab/workbench/Workbench";
 import { SiteFooter } from "@/components/SiteFooter";
 
@@ -46,7 +47,9 @@ async function LabContent({ params }: Pick<PageProps<"/labs/[slug]">, "params">)
       <header id="lab-hero" className="frame-x relative flex min-h-[100dvh] flex-col justify-between pb-[calc(var(--frame)+40px)] pt-[calc(var(--frame)+96px)]">
         <div className="max-w-[min(100%,980px)]">
           <p className="t-label">
-            Lab {pad2(lab.number)} <span className="ml-3 text-mute-2">{STATUS_LABEL[lab.status]}</span>
+            Lab {pad2(lab.number)}
+            <span className="ml-3 text-mute-2">Week {lab.week}</span>
+            <span className="ml-3 text-mute-2">{STATUS_LABEL[lab.status]}</span>
           </p>
           <h1 className="t-display mt-4 !text-[calc(var(--s)*64)] md:!text-[calc(var(--s)*104)]">{lab.title}</h1>
           <p className="t-body mt-8 max-w-[44ch]">{lab.summary}</p>
@@ -81,6 +84,9 @@ async function LabContent({ params }: Pick<PageProps<"/labs/[slug]">, "params">)
           <div className="lg:col-span-10">
             <section id="overview" className="scroll-mt-28">
               <h2 className="t-title !text-[26px] md:!text-[32px]">Overview</h2>
+              <p className="t-meta mt-4">
+                Lab sheet topic <span className="text-ink">{lab.topic}</span>
+              </p>
               <p className="t-label mt-8">Objectives</p>
               <ol className="mt-4 border-t border-mute/70">
                 {lab.objectives.map((o, i) => (
@@ -90,10 +96,21 @@ async function LabContent({ params }: Pick<PageProps<"/labs/[slug]">, "params">)
                   </li>
                 ))}
               </ol>
+              <p className="t-label mt-10">Deliverables</p>
+              <ul className="mt-4 border-t border-mute/70">
+                {lab.deliverables.map((d, i) => (
+                  <li key={i} className="grid grid-cols-12 gap-x-4 border-b border-mute/40 py-3">
+                    <span className="t-meta col-span-2 pt-0.5 md:col-span-1" aria-hidden>
+                      ▪
+                    </span>
+                    <span className="t-body col-span-10 max-w-[72ch] md:col-span-11">{d}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
 
             <article className="prose-lab mt-6">
-              <Content components={{ Workbench: () => <Workbench lab={lab} /> }} />
+              <Content components={{ Workbench: () => <Workbench lab={lab} />, Questions: () => <Questions lab={lab} /> }} />
             </article>
 
             <PrevNext lab={lab} />

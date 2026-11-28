@@ -1,56 +1,90 @@
 ## Theory
 
-The **histogram** of an 8-bit grayscale image counts how many pixels hold each intensity: h(k) for k = 0 to 255. Dividing by the number of pixels N gives the normalized histogram p(k) = h(k) / N, an estimate of the probability of each gray level.
+The **histogram** of an 8-bit grayscale image counts how many pixels hold each intensity: h(k) for k = 0 to 255. Dividing by the number of pixels N gives the normalized histogram p(k) = h(k) / N.
 
-A histogram says nothing about *where* pixels are, but it describes exposure and contrast at a glance. Values bunched at the left mean an underexposed image, bunched at the right an overexposed one, and a narrow spread means low contrast. Mean, standard deviation, minimum and maximum can all be computed from the histogram alone.
-
-### Contrast stretching
-
-A linear stretch maps the darkest value present to 0 and the brightest to 255:
-
-s = (r − r_min) / (r_max − r_min) × 255
-
-It cannot help when a few outlier pixels already reach both ends, which is why percentile-based stretching is often preferred.
+A histogram says nothing about where pixels are, but it shows exposure and contrast at a glance: values bunched at the left mean a dark image, bunched at the right an overexposed one, and a narrow spread means low contrast.
 
 ### Histogram equalization
 
-Equalization remaps intensities so the output histogram is as flat as possible, using the **cumulative distribution function**
+Equalization redistributes intensities over the whole range so the output histogram is as flat as possible. It uses the **cumulative distribution function**
 
 CDF(k) = Σ p(j) for j = 0 to k, and s_k = round(255 × CDF(k)).
 
-Frequent intensities get spread apart and rare ones get compressed, which raises global contrast automatically. It can also amplify noise and wash out regions that were already well exposed.
+Frequent intensities are spread apart and rare ones compressed, which raises global contrast automatically. It can also amplify noise and wash out regions that were already well exposed.
+
+### Equalizing color images
+
+Equalizing R, G and B separately shifts the colors. Instead, convert to a space that separates brightness from color, such as **YUV** (equalize Y) or **HSV** (equalize V), equalize that channel only, and convert back.
+
+### Contrast adjustment
+
+**Linear contrast stretching** maps the darkest value present to 0 and the brightest to 255:
+
+s = (r − r_min) / (r_max − r_min) × 255
+
+It keeps the shape of the histogram and only widens it, so a few extreme pixels can stop it from helping.
 
 ### CLAHE
 
-**Contrast Limited Adaptive Histogram Equalization** divides the image into tiles and equalizes each one separately. Before equalizing, each tile's histogram is clipped at a limit and the excess is redistributed, which caps how much noise can be amplified. Tiles are blended with bilinear interpolation to hide their borders.
-
-For color images, equalize only a brightness channel (Y of YCrCb, L of LAB or V of HSV). Equalizing R, G and B separately shifts the colors.
+**Contrast Limited Adaptive Histogram Equalization** splits the image into tiles and equalizes each one. Before equalizing, each tile's histogram is clipped at a limit and the excess is redistributed, which caps how much noise can be amplified. Neighbouring tiles are blended with bilinear interpolation to hide their borders.
 
 ## Workbench
 
-Compare histograms before and after each enhancement on the same image.
+Compare the original, globally equalized and CLAHE results with their histograms.
 
 <Workbench />
 
 ## Procedure
 
-1. Load the **Night traffic** sample and plot its grayscale histogram and CDF. Record min, max, mean and standard deviation.
-2. Plot the separate R, G and B histograms of **Street, Quezon City**.
-3. Apply contrast stretching to the night image and compare histograms.
-4. Apply global histogram equalization and compare again.
-5. Apply CLAHE with tile grids of 4×4 and 8×8 and clip limits of 2 and 4.
-6. Equalize a color image through its luminance channel and through each RGB channel separately; compare the colors.
-7. Repeat with your own low-contrast photograph.
-8. Save before and after figures with their histograms.
+**Part 1, histogram equalization**
+
+1. Load the **Night traffic** sample (or any low-contrast image) and convert it to grayscale.
+2. Compute and plot its histogram.
+3. Apply global histogram equalization.
+4. For a color image, equalize the luminance channel in YUV or HSV.
+5. Show the original and equalized images side by side, with histograms before and after.
+
+**Part 2, contrast adjustment**
+
+6. Apply linear contrast stretching.
+7. Apply CLAHE and compare it with standard equalization.
+8. Display the original, the globally equalized image and the CLAHE result, each with its histogram.
+
+**Parts 3 and 4**
+
+9. Write the Python code for histogram equalization (below is a starting point).
+10. Compare detail visibility and overall contrast, the difference between global equalization and CLAHE, and any amplified noise or artifacts.
+
+### OpenCV equivalent
+
+```python
+import cv2
+
+gray = cv2.imread("night.jpg", cv2.IMREAD_GRAYSCALE)
+hist = cv2.calcHist([gray], [0], None, [256], [0, 256])
+equalized = cv2.equalizeHist(gray)
+
+color = cv2.imread("night.jpg")
+yuv = cv2.cvtColor(color, cv2.COLOR_BGR2YUV)
+yuv[:, :, 0] = cv2.equalizeHist(yuv[:, :, 0])
+color_eq = cv2.cvtColor(yuv, cv2.COLOR_YUV2BGR)
+
+stretched = cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX)
+clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+```
 
 ## Results and Discussion
 
 <Callout kind="todo">
-Add your histograms and observations: how each method reshaped the distribution, where equalization amplified noise, and how the CLAHE settings changed local detail.
+Add the original, equalized and CLAHE images with their histograms, and your observations on detail, contrast, noise and artifacts.
 </Callout>
+
+## Questions
+
+<Questions />
 
 ## Conclusion
 
 <Callout kind="todo">
-Summarize when to use stretching, global equalization or CLAHE, in your own words.
+Summarize when to use contrast stretching, global equalization or CLAHE, in your own words.
 </Callout>

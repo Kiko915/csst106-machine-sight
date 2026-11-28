@@ -1,0 +1,88 @@
+## Theory
+
+**Image classification** answers one question about a whole image: what is in it. **Object detection** answers two questions for every object: what it is and **where** it is, as a bounding box with a confidence score. A classifier looking at a street photo might say "street"; a detector lists each jeepney, car and person with its own box, which is what a traffic counter or a self-driving car needs.
+
+Detectors come in two families:
+
+- **Two-stage** detectors such as Faster R-CNN first propose regions, then classify each one. They are accurate but slower.
+- **One-stage** detectors such as YOLO predict boxes and classes in a single pass of the network, fast enough for real time.
+
+**YOLO** (You Only Look Once, Redmon et al., 2016) framed detection as one regression over the whole image.
+
+### YOLOv11
+
+YOLOv11 (Ultralytics, 2024) keeps YOLO's three-part design:
+
+- a **backbone** that extracts features, refined in v11 with C3k2 blocks,
+- a **neck** that fuses features from several depths, with a spatial attention block (C2PSA) so both small and large objects are represented,
+- an **anchor-free head** that predicts box geometry and class scores at three strides (8, 16 and 32 pixels).
+
+For a 640 × 640 input that gives 8,400 candidate positions. The output tensor has shape [1, 84, 8400]: four box values and 80 class scores for each candidate (for the COCO dataset). The nano model **YOLOv11n** has about 2.6 million parameters, small enough to run in a web browser.
+
+### From image to detections
+
+1. **Letterbox** the image to 640 × 640, keeping its aspect ratio and padding the rest.
+2. Run the network.
+3. Keep candidates whose best class score passes the **confidence threshold**.
+4. Apply **non-maximum suppression**: among overlapping boxes of a class keep the most confident, removing any whose IoU with it exceeds a threshold. IoU = area(A ∩ B) / area(A ∪ B).
+
+### Custom datasets and training
+
+To detect your own objects, images are annotated in **YOLO format**: one text file per image, one line per object, `class_id x_center y_center width height`, all normalized to 0 to 1. A `data.yaml` file lists the train and validation folders, the number of classes and their names. Training fine-tunes a pre-trained model for a number of epochs while the box, class and distribution losses fall.
+
+A trained model is evaluated with **precision** (how many detections are correct), **recall** (how many objects were found) and **mAP**, the mean average precision over classes and IoU thresholds.
+
+## Workbench
+
+Run YOLOv11n in the browser on images, a video file or the webcam. A custom model exported to ONNX can be loaded here too.
+
+<Workbench />
+
+## Procedure
+
+**Part 1, real-time detection with pre-trained YOLOv11n**
+
+1. Start the webcam in the workbench (the browser equivalent of the sheet's webcam script).
+2. Point the camera at different objects (people, cars, bottles) and observe the labels, confidences, accuracy and speed.
+
+**Part 2, preparing a custom dataset**
+
+3. Collect images of the objects you want to detect.
+4. Annotate them with LabelImg or Roboflow and save the labels in YOLO format.
+5. Organize the files into `images/train`, `images/val`, `labels/train` and `labels/val`, and write `data.yaml`.
+
+**Part 3, training**
+
+6. Train YOLOv11n on the dataset for 100 epochs at 640 pixels, with the CLI or in Python.
+7. Monitor the loss and accuracy curves in `runs/detect/train`.
+
+**Part 4, evaluation and use**
+
+8. Validate the best weights on the validation set and record precision, recall and mAP.
+9. Run the trained model on new images or video. To use it here, export it to ONNX and load it in the workbench.
+
+### Reference commands
+
+```bash
+pip install ultralytics opencv-python
+
+yolo task=detect mode=train model=yolo11n.pt data=data.yaml epochs=100 imgsz=640
+yolo task=detect mode=val model=runs/detect/train/weights/best.pt data=data.yaml
+yolo export model=runs/detect/train/weights/best.pt format=onnx
+```
+
+## Results and Discussion
+
+<Callout kind="todo">
+Add the real-time detection results, sample annotations from your dataset, the training curves and validation metrics, and detections from your trained model on new images.
+</Callout>
+
+## Questions
+
+<Questions />
+
+## Conclusion
+
+<Callout kind="todo">
+Summarize how a one-stage detector works, what training on your own data involved, and where the model struggled, in your own words.
+</Callout>

@@ -1,33 +1,22 @@
 ## Theory
 
-A digital image is a function f(x, y) sampled on a rectangular grid. Each sample is a **pixel**, and its value records how much light reached that point. An 8-bit grayscale image stores one value per pixel from 0 (black) to 255 (white). A color image stores three values per pixel, one per channel, so its shape is **height × width × channels** and an uncompressed 8-bit color image occupies H × W × 3 bytes.
+A digital image is a grid of **pixels**, each holding a number that records how much light reached that point. A grayscale image is a 2D array: one intensity per pixel, usually 8-bit, from 0 (black) to 255 (white). A color image is a 3D array with one value per **channel**, so its shape is **height × width × channels**. The number of pixels is its **resolution**, and an uncompressed 8-bit color image takes H × W × 3 bytes.
 
-Libraries disagree on channel order. Browsers and most image formats use **RGB**, while OpenCV loads images as **BGR**. Mixing the two swaps red and blue, which is the most common bug in a first computer vision program.
+### Color images and channel order
 
-### Color spaces
+Screens and most file formats describe color as red, green and blue. OpenCV loads images in **BGR** order instead, so `img[y, x]` returns blue first. Mixing up the two swaps red and blue, the most common bug in a first computer vision program. Converting to **grayscale** keeps only brightness, a weighted sum that favors green because the eye is most sensitive to it:
 
-RGB is additive and matches how screens emit light, but it mixes color and brightness in every channel. Other spaces separate them:
+Y = 0.299 R + 0.587 G + 0.114 B
 
-- **Grayscale** keeps only luminance, Y = 0.299 R + 0.587 G + 0.114 B (ITU-R BT.601). Green weighs most because the eye is most sensitive to it.
-- **HSV** splits hue, saturation and value, which makes color-based selection easy.
-- **CIE LAB** is designed so equal distances look like equal color differences.
-- **YCrCb** separates luma from two chroma channels and is the basis of JPEG compression.
+### Pixel access
 
-### Geometric transformations
+Pixels are addressed by **row then column**, `img[y, x]`, starting from the top-left corner. Reading a pixel returns its intensity (grayscale) or its three channel values (color). Assigning a new value changes that pixel in place, which is how drawing, masking and many filters work underneath.
 
-Resizing maps output pixels back to input coordinates and **interpolates**: nearest neighbour copies the closest pixel, bilinear blends the four nearest, bicubic fits a smooth surface over sixteen. Rotation, translation and scaling are affine maps that can be written as one 2×3 matrix:
+### Basic manipulations
 
-<Kernel label="Rotation by θ about the origin, then translation (tx, ty)" values={[["cos θ", "-sin θ", "tx"], ["sin θ", "cos θ", "ty"]]} />
-
-Cropping is array slicing, and flipping reverses the order of rows or columns.
-
-### Intensity transformations
-
-Point operations change each pixel independently:
-
-- Contrast and brightness: g(x, y) = α f(x, y) + β
-- Negative: s = 255 − r
-- Gamma correction: s = 255 (r / 255)^γ, which brightens shadows when γ < 1 and darkens them when γ > 1.
+- **Crop**: a region of interest (ROI) is just a slice of the array, `img[y1:y2, x1:x2]`.
+- **Resize**: each output pixel is mapped back into the input and **interpolated**, by copying the nearest pixel or blending neighbours (bilinear, bicubic). Shrinking discards detail; enlarging cannot invent it.
+- **Rotate by 90°**: rows become columns. Because every pixel lands exactly on another grid position, a 90° rotation needs no interpolation and loses nothing.
 
 ## Workbench
 
@@ -37,23 +26,46 @@ Load a sample, an upload or the webcam, then read pixel values by hovering the i
 
 ## Procedure
 
-1. Open the workbench and load the **Street, Quezon City** sample. Record its width, height and number of channels from the readout.
-2. Hover several regions (sky, road, the blue jeepney, the yellow truck) and write down their RGB values. Explain how each value relates to the color you see.
-3. Convert the image to grayscale, HSV, LAB and YCrCb. Display each channel separately and describe what it isolates.
-4. Resize the image to half and double size with nearest, bilinear and bicubic interpolation. Compare the edges of the jeepney.
-5. Rotate the image by 30° and 90°, flip it horizontally and vertically, and crop the region around the front jeepney.
-6. Apply brightness and contrast changes, the negative, and gamma values of 0.5 and 2.0. Note the effect on dark and bright areas.
-7. Repeat steps 2 to 6 on your own photograph using **Upload**, then on a live webcam frame.
-8. Save a figure for each step with **Save figure for report**.
+The steps follow Parts 1 and 2 of the lab sheet.
+
+1. **Load and explore.** Load the **Street, Quezon City** sample. Record its height, width and number of channels from the readout, and note that OpenCV would store the channels as BGR.
+2. **Grayscale.** Convert the image to grayscale and compare it with the color original.
+3. **Pixel values.** Hover several points (sky, road, the blue jeepney, the yellow truck) and record their values. Explain how each value relates to the color you see.
+4. **Change a pixel.** Set a pixel, or a small block of pixels, to a new color and observe the change.
+5. **Crop.** Crop a region of interest around the front jeepney.
+6. **Resize.** Resize the image to half and to double its size and compare the detail.
+7. **Rotate.** Rotate the image by 90 degrees.
+8. **Record.** Save figures of the original, grayscale and manipulated images with **Save figure for report**, then repeat with your own photograph.
+
+### OpenCV equivalent
+
+```python
+import cv2
+
+img = cv2.imread("street.jpg")              # BGR, shape (h, w, 3)
+h, w, c = img.shape
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+b, g, r = img[120, 300]                       # row 120, column 300
+img[120, 300] = (0, 0, 255)                   # set that pixel to red (BGR)
+
+roi = img[200:500, 400:900]                   # crop
+small = cv2.resize(img, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+rotated = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
+```
 
 ## Results and Discussion
 
 <Callout kind="todo">
-Add your figures and observations here once the activity is done: pixel values you recorded, how each color space separated the scene, which interpolation looked best when enlarging, and how gamma changed the shadows.
+Add your screenshots of the original, grayscale and manipulated images, the pixel values you recorded, and what you observed when changing a pixel, cropping, resizing and rotating.
 </Callout>
+
+## Questions
+
+<Questions />
 
 ## Conclusion
 
 <Callout kind="todo">
-Summarize what you learned about image representation, color spaces and basic transformations, in your own words.
+Summarize what you learned about image representation and manipulation, in your own words.
 </Callout>

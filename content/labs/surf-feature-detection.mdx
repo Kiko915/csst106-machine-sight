@@ -1,60 +1,84 @@
 ## Theory
 
-**Local features** are small, distinctive image regions that can be found again in another image of the same scene, even after the camera moves, zooms or rotates. A feature pipeline has three steps: **detect** keypoints, **describe** the patch around each one with a vector, and **match** vectors between images.
+**Local features** are small, distinctive image regions that can be found again in another image of the same scene, even after the camera moves, zooms or rotates. A feature pipeline has three steps: **detect** keypoints, **describe** the patch around each with a vector, and **match** vectors between images.
 
-**SURF** (Speeded-Up Robust Features, Bay, Tuytelaars and Van Gool, 2006) was designed as a faster alternative to SIFT with similar robustness.
+**SURF** (Speeded-Up Robust Features, Bay, Tuytelaars and Van Gool, 2006) is a local feature detector and descriptor optimized for speed. It finds blob-like features using integral images and describes them with Haar wavelet responses.
 
 ### Integral image
 
-The integral image stores, at every pixel, the sum of all pixels above and to the left of it:
+The integral image stores, at every pixel, the sum of all pixels above and to the left of it. With it, the sum over **any rectangle** takes four lookups, whatever its size. SURF's speed comes from this.
 
-I_Σ(x, y) = Σ I(i, j) for i ≤ x and j ≤ y
+### Detection and the Hessian threshold
 
-With it, the sum over **any rectangle** takes four lookups, whatever its size. SURF's speed comes from this.
-
-### Fast-Hessian detector
-
-Blob-like keypoints are found where the determinant of the Hessian matrix is a local maximum:
+Keypoints are found where the determinant of the Hessian matrix is a local maximum:
 
 <Kernel label="Hessian at scale σ" values={[["Lxx", "Lxy"], ["Lxy", "Lyy"]]} />
 
-SURF approximates the Gaussian second derivatives with **box filters** (9×9 for σ = 1.2) evaluated on the integral image, and uses det(H) ≈ Dxx·Dyy − (0.9·Dxy)². Instead of shrinking the image, it builds scale space by **growing the filter** (9, 15, 21, 27, and so on), each at constant cost. A point is a keypoint if its response beats all 26 neighbours in a 3×3×3 neighbourhood across position and scale, and exceeds the Hessian threshold.
+SURF approximates the second derivatives with **box filters** on the integral image and builds scale space by growing the filter size instead of shrinking the image. A point becomes a keypoint only if its response beats its neighbours in position and scale **and exceeds the Hessian threshold**: a higher threshold keeps only the strongest blobs, so fewer keypoints are detected.
 
-### Orientation and descriptor
+### Orientation, descriptor and U-SURF
 
-For rotation invariance, Haar wavelet responses in x and y are computed in a circle of radius 6s around the keypoint, and a 60° sliding window finds the dominant direction. The descriptor takes a 20s square aligned to that direction, splits it into 4×4 subregions, and stores Σdx, Σdy, Σ|dx| and Σ|dy| for each: **64 numbers**, normalized to unit length for contrast invariance.
+Haar wavelet responses around each keypoint give a dominant orientation. The descriptor takes a square region aligned to it, splits it into 4 × 4 subregions and stores four sums of wavelet responses in each: **64 numbers**, normalized for contrast invariance. These descriptors are what make matching possible: similar patches give nearby vectors.
 
-### Matching
+**Upright SURF (U-SURF)** skips the orientation step. It is faster and more distinctive when images are not rotated relative to each other, but it is no longer rotation invariant.
 
-Descriptors are compared by Euclidean distance. **Lowe's ratio test** keeps a match only if the nearest neighbour is clearly closer than the second nearest (ratio below about 0.7 to 0.8). With at least four good matches, **RANSAC** estimates the homography that maps one view to the other while rejecting outliers.
+### Matching and comparison
 
-SURF is patented and sits in OpenCV's non-free contrib module, so it is implemented here directly from the paper. **ORB** (FAST keypoints with rotated BRIEF binary descriptors, matched by Hamming distance) is a free, faster alternative and is shown for comparison.
+Descriptors are matched by Euclidean distance, keeping a match only if the nearest neighbour is clearly closer than the second (Lowe's ratio test).
+
+- **SIFT** (Lowe, 2004) uses a Difference of Gaussians detector and 128-dimensional descriptors. It is very robust but slower.
+- **ORB** combines FAST corners with rotated BRIEF binary descriptors matched by Hamming distance. It is much faster and free to use, with somewhat less robustness to scale changes.
+
+SURF and SIFT are patented; OpenCV ships SURF only in its contrib non-free module. Here SURF is implemented directly from the paper so it runs in the browser.
 
 ## Workbench
 
-Detect keypoints on one image, or match an object between two views.
+Detect keypoints on one image, or match features between two images.
 
 <Workbench />
 
 ## Procedure
 
-1. Load the **Calibration board** sample and compute its integral image. Verify a rectangle sum by hand from four lookups.
-2. Detect SURF keypoints with Hessian thresholds of 100, 400 and 1000. Record how many keypoints each produces.
-3. Display keypoints as circles sized by scale with a line showing orientation.
-4. Rotate and scale the image, detect again, and check whether the same keypoints are found.
-5. Match descriptors between the original and the transformed image with ratio thresholds of 0.6 and 0.8.
-6. Estimate the homography with RANSAC and draw the projected outline of the object.
-7. Repeat steps 2 to 6 with ORB and compare keypoint count, match quality and run time.
-8. Save figures of the keypoints and the matches.
+1. Load an image in grayscale (the **Crosswalk** sample works well).
+2. Create a SURF detector with a Hessian threshold of 400 and detect keypoints and descriptors. Record the number of keypoints.
+3. Draw the keypoints with their size and orientation (rich keypoints).
+4. Repeat with Hessian thresholds such as 100 and 1000 and compare the counts.
+5. **Lab activity:** match features between two images using SURF descriptors.
+6. **Lab activity:** run ORB and SIFT on the same images and compare keypoints, matches and speed.
+7. **Lab activity:** switch to U-SURF and compare with standard SURF on images without rotation.
+8. Save the keypoint and match figures for the report.
+
+### OpenCV equivalent
+
+```python
+import cv2
+
+img = cv2.imread("sample_image.jpg", cv2.IMREAD_GRAYSCALE)
+
+surf = cv2.xfeatures2d.SURF_create(hessianThreshold=400)
+surf.setUpright(False)                          # True for U-SURF
+keypoints, descriptors = surf.detectAndCompute(img, None)
+vis = cv2.drawKeypoints(img, keypoints, None, (255, 0, 0),
+                        cv2.DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS)
+
+# matching two images
+kp2, des2 = surf.detectAndCompute(img2, None)
+matches = cv2.BFMatcher(cv2.NORM_L2).knnMatch(descriptors, des2, k=2)
+good = [m for m, n in matches if m.distance < 0.75 * n.distance]
+```
 
 ## Results and Discussion
 
 <Callout kind="todo">
-Add your figures and observations: how the Hessian threshold affected the keypoint count, how well matches survived rotation and scaling, how many were inliers after RANSAC, and how SURF compared with ORB.
+Add the keypoint and match figures, the keypoint counts for each Hessian threshold, and your comparison of SURF, U-SURF, ORB and SIFT.
 </Callout>
+
+## Questions
+
+<Questions />
 
 ## Conclusion
 
 <Callout kind="todo">
-Summarize what makes SURF features scale and rotation invariant, in your own words.
+Summarize what makes SURF features robust and how it compares with SIFT and ORB, in your own words.
 </Callout>

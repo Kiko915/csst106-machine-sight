@@ -13,6 +13,7 @@ export const LAB_SECTIONS = [
   { id: "workbench", label: "Workbench" },
   { id: "procedure", label: "Procedure" },
   { id: "results-and-discussion", label: "Results" },
+  { id: "questions", label: "Questions" },
   { id: "conclusion", label: "Conclusion" },
 ] as const;
 

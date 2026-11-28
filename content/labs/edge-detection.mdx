@@ -1,68 +1,81 @@
 ## Theory
 
-An **edge** is a place where image intensity changes sharply, usually at the boundary of an object, a shadow or a texture. Mathematically, edges are where the **gradient** of the image is large. For an image f(x, y) the gradient is the vector of partial derivatives (Gx, Gy), with
+An **edge** is a place where image intensity changes sharply: the boundary of an object, a shadow or a texture. Edges are where the **gradient** of the image is large. For an image f(x, y) the gradient is the pair of partial derivatives (Gx, Gy), with
 
 - magnitude |G| = √(Gx² + Gy²)
 - direction θ = atan2(Gy, Gx), perpendicular to the edge.
 
-On a discrete image the derivatives are approximated by **convolution** with small kernels: each output pixel is the weighted sum of its neighbourhood.
+### Preprocessing
 
-### First-derivative operators
+Derivatives amplify noise, so the image is first converted to grayscale and smoothed with a small **Gaussian blur** (3 × 3 in the lab sheet). Smoothing suppresses pixel-level noise while keeping the larger intensity changes that form real edges.
+
+### The Sobel operator
+
+Sobel approximates the derivatives by **convolution** with two 3 × 3 kernels. Each output pixel is the weighted sum of its neighbourhood:
 
 <div className="flex flex-wrap gap-x-10 gap-y-6">
-  <Kernel label="Sobel Gx" values={[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]} />
-  <Kernel label="Sobel Gy" values={[[-1, -2, -1], [0, 0, 0], [1, 2, 1]]} />
-  <Kernel label="Prewitt Gx" values={[[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]]} />
-  <Kernel label="Roberts" values={[[1, 0], [0, -1]]} />
+  <Kernel label="Sobel Gx (vertical edges)" values={[[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]} />
+  <Kernel label="Sobel Gy (horizontal edges)" values={[[-1, -2, -1], [0, 0, 0], [1, 2, 1]]} />
 </div>
 
-Sobel weights the center row twice, which adds a little smoothing and makes it less sensitive to noise than Prewitt. Roberts uses a 2×2 diagonal difference: it is fast and sharp but very noise sensitive.
-
-### Second-derivative operators
-
-The **Laplacian** ∇²f = ∂²f/∂x² + ∂²f/∂y² responds to edges with a zero crossing rather than a peak.
-
-<Kernel label="Laplacian (4-neighbour)" values={[[0, 1, 0], [1, -4, 1], [0, 1, 0]]} />
-
-Because second derivatives amplify noise, the image is usually smoothed first with a Gaussian. Combining the two gives the **Laplacian of Gaussian (LoG)**.
+Gradients can be negative, so they are computed in a floating-point type (`CV_64F`) and combined into the magnitude. The result is a **grayscale map**: bright where intensity changes quickly, with thick edges and a response at every pixel.
 
 ### The Canny detector
 
-John Canny (1986) designed an edge detector for good detection, good localization and a single response per edge. It runs in five stages:
+John Canny (1986) designed a detector for good detection, accurate localization and a single response per edge. It runs in stages:
 
-1. **Smoothing** with a Gaussian to suppress noise.
+1. **Smoothing** with a Gaussian.
 2. **Gradient** magnitude and direction, typically with Sobel.
-3. **Non-maximum suppression**: keep a pixel only if it is the local maximum along the gradient direction, which thins edges to one pixel.
-4. **Double threshold**: pixels above the high threshold are strong edges, between low and high are weak, below low are discarded.
-5. **Hysteresis**: weak pixels survive only if they connect to a strong pixel.
+3. **Non-maximum suppression**: keep a pixel only if it is the local maximum along the gradient direction, thinning edges to one pixel.
+4. **Double threshold**: pixels above the high threshold (200 in the sheet) are strong edges; between low (100) and high are weak; below low are discarded.
+5. **Hysteresis**: weak pixels survive only when connected to a strong edge.
 
-Canny recommended a high to low threshold ratio between 2:1 and 3:1.
+The result is a **binary map** of thin, connected edges.
 
 ## Workbench
 
-Run each operator on the same image and compare their maps. Canny exposes all five intermediate stages.
+Run Sobel and Canny on the same image and compare them side by side.
 
 <Workbench />
 
 ## Procedure
 
-1. Load the **Window grid** sample, which has strong vertical and diagonal edges repeating across the frame.
-2. Compute Sobel Gx, Gy and the gradient magnitude. Explain why Gx highlights vertical edges.
-3. Repeat with Prewitt and Roberts and compare edge thickness and noise.
-4. Apply the Laplacian with and without Gaussian smoothing.
-5. Run Canny with low/high thresholds of 50/150, then 20/60 and 100/200. Step through each stage in the output strip.
-6. Load **Street, Quezon City** and your own photograph and repeat steps 2 to 5.
-7. Start the webcam and run Canny live; note the frame rate in the readout.
-8. Save a figure of each operator for the report.
+1. Load an image and convert it to grayscale. The lab sheet uses `input.jpg`; use the **Window grid** or **Street, Quezon City** sample, or upload your own.
+2. Apply a 3 × 3 Gaussian blur to reduce noise.
+3. Compute Sobel x and Sobel y with a 3 × 3 kernel and combine them into the gradient magnitude.
+4. Apply the Canny detector with thresholds 100 and 200.
+5. Display the original, the Sobel magnitude and the Canny edges side by side.
+6. Change the Canny thresholds (for example 50/150 and 150/250) and note how many edges survive.
+7. Explain the differences between the Sobel and Canny edge maps.
+8. Save the side-by-side figure for the report.
+
+### OpenCV equivalent
+
+```python
+import cv2
+
+img = cv2.imread("input.jpg", cv2.IMREAD_GRAYSCALE)
+blur = cv2.GaussianBlur(img, (3, 3), 0)
+
+gx = cv2.Sobel(blur, cv2.CV_64F, 1, 0, ksize=3)
+gy = cv2.Sobel(blur, cv2.CV_64F, 0, 1, ksize=3)
+sobel = cv2.magnitude(gx, gy)
+
+canny = cv2.Canny(blur, 100, 200)
+```
 
 ## Results and Discussion
 
 <Callout kind="todo">
-Add your figures and observations: which operator produced the cleanest edges, how noise affected each, how the Canny thresholds changed the result, and what non-maximum suppression and hysteresis contributed.
+Add the original, Sobel and Canny images side by side and describe what each method found: edge thickness, continuity, sensitivity to texture and noise, and the effect of the Canny thresholds.
 </Callout>
+
+## Questions
+
+<Questions />
 
 ## Conclusion
 
 <Callout kind="todo">
-Summarize the trade-offs between gradient, Laplacian and Canny edge detection in your own words.
+Summarize the difference between gradient-based and Canny edge detection, in your own words.
 </Callout>

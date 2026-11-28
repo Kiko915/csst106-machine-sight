@@ -1,8 +1,8 @@
 # Machine Sight
 
-**CSST 106 Computer Vision laboratory activities, compiled into one web application.**
+**CSST 106 Perception and Computer Vision laboratory activities, compiled into one web application.**
 
-Every laboratory activity has its own page with objectives, theory, procedure, results and conclusion, plus a live **workbench** that runs the technique on sample images, your own uploads, a video file or the webcam. All processing happens in the browser: nothing is uploaded to a server.
+Every laboratory activity has its own page following the official lab sheet: objectives, deliverables, theory, procedure, results, the sheet's questions and a conclusion, plus a live **workbench** that runs the technique on sample images, your own uploads, a video file or the webcam. All processing happens in the browser: nothing is uploaded to a server.
 
 The home page is a scroll-driven 3D story that follows light through a machine vision camera, from lens to sensor to pixels. Each chapter of that story introduces one lab, and its 3D scene is computed from a real photograph of a Quezon City street: the edge chapter lights pixels by Sobel magnitude, the histogram chapter stacks every pixel into its intensity bin, the PCA chapter draws the true principal axes of the image colors, and the segmentation chapter separates its k-means clusters.
 
@@ -15,7 +15,7 @@ The home page is a scroll-driven 3D story that follows light through a machine v
 | 03 | Histogram | `/labs/histogram` |
 | 04 | SURF Feature Detection | `/labs/surf-feature-detection` |
 | 05 | PCA in Computer Vision | `/labs/pca` |
-| 06 | YOLOv8 Object Detection | `/labs/yolov8-object-detection` |
+| 06 | YOLOv11 Object Detection | `/labs/yolov11-object-detection` |
 | 07 | Segmentation | `/labs/segmentation` |
 
 The **LABS** button in the top right corner opens the full index from any page.
@@ -92,4 +92,4 @@ The boxes drawn in the home page detection chapter are hand-annotated ground tru
 
 ## Author
 
-Francis Mistica, CSST 106 Computer Vision, Laguna State Polytechnic University.
+Francis Mistica, CSST 106 Perception and Computer Vision, Laguna State Polytechnic University.

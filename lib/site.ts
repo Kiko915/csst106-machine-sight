@@ -5,7 +5,7 @@
 export const site = {
   name: "Machine Sight",
   course: "CSST 106",
-  courseTitle: "Computer Vision",
+  courseTitle: "Perception and Computer Vision",
   school: "Laguna State Polytechnic University",
   term: "1st Semester, AY 2026-2027",
   student: "Francis Mistica",

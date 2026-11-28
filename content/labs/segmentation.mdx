@@ -1,56 +1,99 @@
 ## Theory
 
-**Image segmentation** partitions an image into regions that belong together, such as an object and its background. **Semantic** segmentation labels every pixel with a class; **instance** segmentation also separates individual objects of the same class. This lab covers the classical methods that come before deep learning.
+**Image segmentation** partitions an image into regions that belong together, such as objects and background. The lab compares four families of methods.
 
 ### Thresholding
 
-The simplest segmentation compares each pixel with a threshold T: g(x, y) = 255 if f(x, y) > T, otherwise 0.
+The simplest segmentation compares each pixel with a threshold T: foreground if f(x, y) > T, background otherwise. **Otsu's method** (1979) chooses T automatically by maximizing the between-class variance σ_B²(T) = ω₀ ω₁ (μ₀ − μ₁)² of the two pixel groups. A single global threshold fails under uneven lighting; **adaptive thresholding** computes a threshold per pixel from the mean or Gaussian-weighted mean of its neighbourhood, minus a constant. Thresholding is fast and works best on simple, high-contrast images.
 
-**Otsu's method** (1979) picks T automatically. For every candidate T it splits the histogram into two classes with weights ω₀, ω₁ and means μ₀, μ₁, and chooses the T that maximizes the **between-class variance**
+### Region-based segmentation
 
-σ_B²(T) = ω₀ ω₁ (μ₀ − μ₁)²
+**Region growing** starts from seed points and repeatedly adds neighbouring pixels that are similar enough, for example within a few intensity levels of the region mean. The result depends heavily on the seeds and the similarity criterion.
 
-which is equivalent to minimizing the variance within each class.
+The **watershed** algorithm treats the gradient magnitude as a landscape and floods it from markers. Where floods from different markers meet, it builds a boundary. Markers usually come from a distance transform of a thresholded image, which is how watershed separates touching objects such as coins. Too many markers cause **over-segmentation**.
 
-A single global threshold fails under uneven lighting. **Adaptive thresholding** computes a separate threshold for each pixel from its neighbourhood: the mean or Gaussian-weighted mean of a block, minus a constant C.
+### Edge-based segmentation
 
-### K-means clustering
+Edge detectors such as Canny mark object boundaries. Closing gaps and finding **closed contours** turns those boundaries into regions that can be filled. This works well on clean, sharp objects but is sensitive to noise and broken edges.
 
-K-means groups pixels by color. It chooses k cluster centers, assigns each pixel to the nearest center, moves each center to the mean of its pixels, and repeats until assignments stop changing. It minimizes the sum of squared distances between pixels and their centers. The result depends on k and on the starting centers.
+### Semantic segmentation
 
-### Watershed
+**Semantic segmentation** labels every pixel with a class using a deep network trained on datasets such as PASCAL VOC or COCO. **U-Net** uses an encoder-decoder with skip connections to recover fine detail; **DeepLab** uses atrous (dilated) convolutions and multi-scale pooling to see context. It understands scenes far better than the classical methods but needs a trained model and more computation.
 
-The watershed algorithm treats the gradient magnitude as a landscape and floods it from **markers**. Where floods from different markers meet, it builds a dam: the watershed line, which becomes the boundary. Markers usually come from a **distance transform** of a thresholded image (sure foreground) and a dilation of it (sure background). Watershed is good at separating touching objects.
+### Evaluation
 
-### Contours
-
-**Contours** are the boundaries of connected regions in a binary image, found by border following (Suzuki and Abe, 1985). They give each region's area, perimeter and bounding box, and can be overlaid on the original image.
+With ground truth, segmentation quality is measured by **intersection over union**: IoU = |predicted ∩ true| / |predicted ∪ true|, per class or averaged (mIoU).
 
 ## Workbench
 
-Segment an image with each method and overlay the mask on the original.
+Segment an image with each method and overlay the result on the original.
 
 <Workbench />
 
 ## Procedure
 
-1. Load the **Coins** sample and apply global thresholds of 64, 128 and 192.
-2. Apply Otsu's method and record the threshold it chooses.
-3. Load **Night traffic** and compare global, Otsu and adaptive thresholding (block sizes 11 and 31, C = 2).
-4. Segment **Street, Quezon City** with k-means for k = 2, 3, 5 and 8 and describe what each cluster captures.
-5. Separate the touching coins with marker-based watershed and show the boundaries.
-6. Extract contours from the best binary mask and list the area of each region.
-7. Repeat steps 2 to 6 with your own photograph or a webcam frame.
-8. Save mask overlays for the report.
+**Thresholding**
+
+1. Load a grayscale image (the **Coins** sample is a good first case).
+2. Apply global thresholding with Otsu's method and record the threshold chosen.
+3. Apply adaptive thresholding to an unevenly lit image such as **Night traffic**.
+4. Record the results and note the strengths and limits of thresholding.
+
+**Region-based**
+
+5. Run region growing from seed points you select, and observe how regions form.
+6. Apply marker-based watershed to separate the touching coins. Note any over-segmentation.
+
+**Edge-based**
+
+7. Apply the Canny detector, then find closed contours to form regions.
+8. Compare these borders with the region-based results, and note the sensitivity to noise.
+
+**Semantic**
+
+9. Run a pre-trained semantic segmentation model (DeepLab) on **Street, Quezon City** and visualize the labelled classes.
+
+**Analysis**
+
+10. Compare the methods qualitatively, and with IoU where ground truth is available. Discuss use cases, limitations and computational cost.
+
+### OpenCV equivalent
+
+```python
+import cv2
+import numpy as np
+
+gray = cv2.imread("coins.jpg", cv2.IMREAD_GRAYSCALE)
+t, otsu = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+adaptive = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                 cv2.THRESH_BINARY, 31, 2)
+
+# watershed markers from the distance transform
+dist = cv2.distanceTransform(otsu, cv2.DIST_L2, 5)
+_, sure_fg = cv2.threshold(dist, 0.5 * dist.max(), 255, 0)
+sure_bg = cv2.dilate(otsu, np.ones((3, 3), np.uint8), iterations=3)
+unknown = cv2.subtract(sure_bg, sure_fg.astype(np.uint8))
+_, markers = cv2.connectedComponents(sure_fg.astype(np.uint8))
+markers = markers + 1
+markers[unknown == 255] = 0
+markers = cv2.watershed(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), markers)
+
+edges = cv2.Canny(gray, 100, 200)
+contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+```
 
 ## Results and Discussion
 
 <Callout kind="todo">
-Add your figures and observations: the threshold Otsu chose, where adaptive thresholding helped, how k changed the k-means segmentation, and how watershed handled touching objects.
+Add the thresholding, region-based, edge-based and semantic results side by side, IoU values if you have ground truth, and your comparison of use cases, limitations and computational cost.
 </Callout>
+
+## Questions
+
+<Questions />
 
 ## Conclusion
 
 <Callout kind="todo">
-Summarize the strengths and limits of each segmentation method, in your own words.
+Summarize when each segmentation technique is the right choice, in your own words.
 </Callout>
