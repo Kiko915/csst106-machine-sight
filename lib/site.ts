@@ -12,7 +12,7 @@ export const site = {
   section: "",
   instructor: "",
   github: "https://github.com/Kiko915",
-  repo: "",
+  repo: "https://github.com/Kiko915/csst106-machine-sight",
   description:
     "Computer vision laboratory activities for CSST 106, compiled into one web application. Every technique runs live in the browser.",
 } as const;
