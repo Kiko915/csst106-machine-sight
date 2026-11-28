@@ -34,6 +34,8 @@ export type LabMeta = {
   questions: string[];
   /** Where the questions are answered, if the sheet specifies */
   questionsNote?: string;
+  /** The sheet requires handwritten answers, so the printed report leaves them out */
+  handwrittenAnswers?: boolean;
   status: LabStatus;
 };
 
@@ -65,7 +67,7 @@ export const LABS: LabMeta[] = [
       "What is the significance of color channels and pixel values?",
       "What are real-life applications of computer vision that involve image processing?",
     ],
-    status: "planned",
+    status: "complete",
   },
   {
     number: 2,
@@ -93,7 +95,7 @@ export const LABS: LabMeta[] = [
     questions: [
       "Explain the differences between the edge maps produced by the Sobel and Canny methods, using the original, Sobel and Canny results side by side.",
     ],
-    status: "planned",
+    status: "complete",
   },
   {
     number: 3,
@@ -124,7 +126,7 @@ export const LABS: LabMeta[] = [
       "How does CLAHE work?",
       "What is a possible real-world application of histogram equalization?",
     ],
-    status: "planned",
+    status: "complete",
   },
   {
     number: 4,
@@ -155,7 +157,8 @@ export const LABS: LabMeta[] = [
       "How does SURF compare to SIFT and ORB in feature detection and speed?",
     ],
     questionsNote: "Answered handwritten on A4 paper.",
-    status: "planned",
+    handwrittenAnswers: true,
+    status: "complete",
   },
   {
     number: 5,
@@ -172,7 +175,7 @@ export const LABS: LabMeta[] = [
       "Train a Support Vector Machine to recognize individuals from their reduced PCA projections.",
     ],
     techniques: ["Flattening", "PCA", "Eigenfaces", "Whitening", "SVM classifier", "Explained variance"],
-    tools: ["TypeScript", "ml-matrix", "LFW face dataset"],
+    tools: ["TypeScript", "Lanczos PCA", "RBF SVM (SMO)", "LFW face dataset"],
     inputs: ["image"],
     deliverables: [
       "A commented notebook or script implementing the four tasks.",
@@ -189,7 +192,7 @@ export const LABS: LabMeta[] = [
       "How can PCA be applied to face recognition?",
       "Why should image features be centered before applying PCA?",
     ],
-    status: "planned",
+    status: "complete",
   },
   {
     number: 6,
@@ -216,7 +219,7 @@ export const LABS: LabMeta[] = [
     questions: [
       "What is object detection in computer vision, and how does it differ from image classification? Explain using a real-world example.",
     ],
-    status: "planned",
+    status: "in-progress",
   },
   {
     number: 7,
@@ -244,7 +247,7 @@ export const LABS: LabMeta[] = [
       "Explain the differences between thresholding, region-based, edge-based and semantic segmentation. Give one advantage and one limitation of each method.",
     ],
     questionsNote: "Answered on A4 bond paper.",
-    status: "planned",
+    status: "complete",
   },
 ];
 

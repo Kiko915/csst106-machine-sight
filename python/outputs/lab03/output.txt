@@ -1,0 +1,4 @@
+Original     mean   55.2  std  48.4  range 0-255
+Equalized    mean  129.1  std  72.4  range 0-255
+CLAHE        mean   77.2  std  59.2  range 0-255
+Stretched    mean   66.0  std  61.7  range 0-255

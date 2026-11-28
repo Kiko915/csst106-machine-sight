@@ -1,0 +1,53 @@
+{
+  "sample": "Street, Quezon City",
+  "runs": {
+    "k3 100/200": {
+      "Resolution": "960×720",
+      "Process": "1135.4 ms",
+      "Blur kernel": "3 x 3",
+      "Canny thresholds": "100 / 200",
+      "Canny edge pixels": "45416 (6.57%)",
+      "Strong candidates": "27128",
+      "Weak candidates": "32674",
+      "Weak kept by hysteresis": "18288",
+      "Sobel mean magnitude": "48.8",
+      "Sobel max magnitude": "640"
+    },
+    "k3 50/150": {
+      "Resolution": "960×720",
+      "Process": "932.8 ms",
+      "Blur kernel": "3 x 3",
+      "Canny thresholds": "50 / 150",
+      "Canny edge pixels": "67279 (9.73%)",
+      "Strong candidates": "39777",
+      "Weak candidates": "68403",
+      "Weak kept by hysteresis": "27502",
+      "Sobel mean magnitude": "48.8",
+      "Sobel max magnitude": "640"
+    },
+    "k3 150/300": {
+      "Resolution": "960×720",
+      "Process": "738.3 ms",
+      "Blur kernel": "3 x 3",
+      "Canny thresholds": "150 / 300",
+      "Canny edge pixels": "26584 (3.85%)",
+      "Strong candidates": "11597",
+      "Weak candidates": "28180",
+      "Weak kept by hysteresis": "14987",
+      "Sobel mean magnitude": "48.8",
+      "Sobel max magnitude": "640"
+    },
+    "k5 100/200": {
+      "Resolution": "960×720",
+      "Process": "878.5 ms",
+      "Blur kernel": "5 x 5",
+      "Canny thresholds": "100 / 200",
+      "Canny edge pixels": "29241 (4.23%)",
+      "Strong candidates": "15607",
+      "Weak candidates": "26656",
+      "Weak kept by hysteresis": "13634",
+      "Sobel mean magnitude": "39.6",
+      "Sobel max magnitude": "490"
+    }
+  }
+}

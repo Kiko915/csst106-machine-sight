@@ -19,6 +19,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendor runtime files copied from node_modules, and the Python lab code
+    "public/ort/**",
+    "python/**",
   ]),
 ]);
 

@@ -1,0 +1,6 @@
+Shape (height, width, channels): (720, 960, 3)
+Data type: uint8, values 0..255, 2073600 numbers, 2025 KB
+Grayscale shape: (720, 960)
+Pixel at (x=595, y=417): B=58, G=59, R=57, gray=58
+After the change: [  0   0 255]
+ROI: (324, 384, 3), resized: (360, 480, 3), rotated: (960, 720, 3)

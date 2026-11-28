@@ -1,0 +1,16 @@
+{
+  "sample": "Street, Quezon City",
+  "metrics": {
+    "Resolution": "960×720",
+    "Process": "747.0 ms",
+    "Shape (h, w, c)": "(720, 960, 3)",
+    "Data type": "uint8",
+    "Memory": "2025 KB",
+    "Pixel (x, y)": "(595, 417)",
+    "B, G, R at pixel": "58, 59, 57",
+    "Gray at pixel": "58",
+    "ROI size": "384 x 324",
+    "Resized size": "480 x 360",
+    "Rotated size": "720 x 960"
+  }
+}

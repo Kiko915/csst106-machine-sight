@@ -1,0 +1,12 @@
+SURF is not available in this OpenCV build (non-free module). Skipping SURF and U-SURF.
+
+Second image rotated 30 degrees, scaled x0.8; ratio test 0.75
+Method       Keypoints  Matches       Correct  Time (ms)
+SIFT       1791 / 1431      891     876 (98%)        126
+ORB          500 / 500      245    244 (100%)         11
+--- rotation 0
+
+Second image rotated 0 degrees, scaled x0.8; ratio test 0.75
+Method       Keypoints  Matches       Correct  Time (ms)
+SIFT       1791 / 1438      867     851 (98%)        126
+ORB          500 / 500      256     254 (99%)         10

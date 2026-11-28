@@ -29,7 +29,7 @@ A **Support Vector Machine** with an RBF kernel learns boundaries between people
 
 ## Workbench
 
-Explore principal components on an image here; the Eigenfaces pipeline runs on the face dataset.
+The whole Eigenfaces pipeline runs here in the browser on the LFW faces: PCA, whitening and an RBF SVM. Change the number of components, whitening or C, and the variance plot, Eigenfaces and classification report update.
 
 <Workbench />
 
@@ -84,9 +84,44 @@ cumulative = pca.explained_variance_ratio_.cumsum()
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add the dataset shape, the Eigenface gallery, the classification report, the cumulative explained variance plot with the 90% point marked, and the misclassified faces with your analysis.
-</Callout>
+**Data.** `fetch_lfw_people(min_faces_per_person=70, resize=0.4)` returns **1,288 faces of 7 people**, each 50 x 37 pixels, flattened into **1,850 features**. An 80/20 split with `random_state=42` gives 1,030 training and 258 test faces. The classes are unbalanced: George W. Bush has 119 test faces and Ariel Sharon only 11. The results below come from the workbench, which runs PCA and the SVM in the browser on the same faces. `python/lab05_eigenfaces.py` runs the scikit-learn version, and the two agree: 85.3% accuracy, 86 components for 90% of the variance and 94.6% kept by 150 components in both. Two individual test predictions differ, one Sharon and one Rumsfeld face, because scikit-learn's randomized PCA and SVM solver use slightly different numerics, but the overall accuracy is identical.
+
+<Figure src="/results/lab05/explained-variance.png" caption="Figure 1. Cumulative explained variance of the principal components. 90% is reached at 86 components." />
+
+**Task 1: explained variance.** The curve rises steeply. The first component alone explains about a fifth of the variance, and the first 10 explain about two thirds. After that each component adds less and less. **86 components retain 90% of the variance**, and the 150 used by the classifier retain 94.6%. That is the information of 1,850 pixels kept in about 5% as many numbers.
+
+<FigureGrid>
+<Figure src="/results/lab05/eigenfaces.png" caption="Figure 2. The first 12 Eigenfaces (principal axes reshaped to 50 x 37)." />
+<Figure src="/results/lab05/first-last-eigenfaces.png" caption="Figure 3. The first three and the last three of the 150 Eigenfaces." />
+</FigureGrid>
+
+**Task 2: Eigenfaces.** The first Eigenfaces are smooth, low-frequency patterns that describe *how the photos differ* more than who is in them. Eigenface 0 contrasts the face region with the bright border around it, overall brightness and framing. Eigenface 1 is a left-to-right gradient, light coming from one side. Eigenface 2 is a dark face on a lighter surround, which separates faces by skin tone and exposure. Later components in Figure 2 start to show facial structure: the eyes, eyebrows, nose and mouth appear around Eigenfaces 5 to 11, including an open mouth in Eigenface 11. The last three (147 to 149) are completely different: busy, high-frequency patterns of thin light and dark lines around the eyes, nose and mouth, with no overall face shape. They encode small, image-specific details and noise, which is why they explain so little variance.
+
+<Figure src="/results/lab05/classification-report.png" caption="Figure 4. Classification report on the 258 test faces (150 whitened components, RBF SVM, balanced class weights)." narrow />
+
+**Task 3: classification.** The RBF SVM on 150 whitened components reached **85.3% accuracy** (220 of 258) with a macro F1 of 0.81. It did best on the large classes: Bush has an F1 of 0.92 and Schroeder 0.89. The weak spots are the small classes. Sharon (11 test faces) and Chavez (13) have perfect precision but recall of only 0.55 and 0.54, so about half of their faces were given to someone else. The errors mostly went to Colin Powell, whose recall is high (0.96) but precision only 0.64: one in three faces predicted as Powell was somebody else.
+
+<Figure src="/results/lab05/misclassified.png" caption="Figure 5. Twelve of the 38 misclassified test faces, with the predicted and true names." />
+
+**Task 4: failure analysis.** Looking at the misclassified faces, the causes are visible:
+
+- **Head pose.** Several Bush faces are turned to the side or nearly in profile and were predicted as Powell, and Blair talking with his head turned was predicted as Bush. Eigenfaces compare pixels at fixed positions, so a turned head moves the eyes and mouth to different pixels.
+- **Lighting.** One Bush face is lit hard from one side, half bright and half in shadow, and went to Powell. The leading Eigenfaces mostly encode lighting, so strong side light outweighs identity.
+- **Expression.** Chavez laughing with his mouth wide open, and Rumsfeld smiling broadly, were misclassified. Large expressions change the mouth and cheek region by a lot of pixels.
+- **Glasses.** Four of the twelve are Rumsfeld, who wears glasses in most photos. The frames add strong edges that vary with angle and reflection.
+- **Class imbalance.** Eleven of the twelve errors were predicted as one of the two largest classes, Powell or Bush, even with balanced class weights.
+
+**Whitening and the number of components.** Changing the settings in the workbench showed both effects:
+
+| Components | Whitening | Variance kept | Accuracy |
+| --- | --- | --- | --- |
+| 150 | off | 94.6% | 78.7% |
+| 50 | on | 84.6% | 82.2% |
+| 100 | on | 91.5% | 86.0% |
+| 150 | on | 94.6% | 85.3% |
+| 200 | on | 96.4% | 82.6% |
+
+Turning whitening off dropped accuracy by 6.6 points (85.3% to 78.7%), with 17 more faces misclassified. More components are also not always better: accuracy peaked around 100 components and fell at 200. Whitening scales every component to unit variance, so the extra low-variance components, mostly noise, get the same weight in the RBF distance as the meaningful ones.
 
 ## Questions
 
@@ -113,7 +148,7 @@ plt.show()
 
 The number of components needed for 90% is the first point where the curve crosses the 0.90 line. It is far fewer than the 1,850 original pixel features, which is why the reduced representation is enough for recognition.
 
-Components that retain 90% of the variance: <Fill>k90 from your plot</Fill>.
+In this run, **86 components retain 90% of the variance** (Figure 1), less than 5% of the 1,850 pixel features. The 150 components used for classification retain 94.6%.
 
 </Answer>
 
@@ -129,7 +164,7 @@ They look like blurry, ghost-like faces with large, low-frequency patterns.
 
 The **last Eigenfaces** (around components 148 to 150) capture the smallest variance. They look like **high-frequency noise**: speckled, grainy patterns with little recognizable facial structure. They encode fine details specific to individual images, such as small texture differences, compression artifacts and noise. They contribute very little to reconstructing a face and are the first information to discard.
 
-Describe what you see in your own gallery: <Fill>features visible in your first three and last three Eigenfaces</Fill>.
+In this run (Figure 3), Eigenface 0 contrasts the face with the bright border around it, Eigenface 1 is a left-to-right lighting gradient, and Eigenface 2 is a dark face on a lighter surround, all smooth patterns with no detail. Eigenfaces 147 to 149 are busy, high-frequency line patterns around the eyes, nose and mouth with no overall face shape.
 
 </Answer>
 
@@ -159,7 +194,7 @@ Misclassified faces in an Eigenface system usually share visible causes:
 
 **Hypothesis**: Eigenfaces are a linear, pixel-aligned representation dominated by lighting and pose variance, so faces whose lighting, angle or occlusions differ from the person's typical training images fall closer to another person in PCA space.
 
-Describe your misclassified examples: <Fill>true name, predicted name and visible cause for each failed face</Fill>.
+In this run 38 of 258 test faces were misclassified. Among the twelve in Figure 5: Bush faces turned to the side or nearly in profile were predicted as Powell (pose). A Bush face lit hard from one side went to Powell (lighting). Chavez laughing with his mouth wide open went to Powell, and Rumsfeld smiling broadly to Bush (expression). Four Rumsfeld faces with glasses went to Bush or Powell (glasses and angle). Blair talking with his head turned went to Bush (pose and expression). Eleven of the twelve were predicted as one of the two largest classes, Powell or Bush, which supports the hypothesis above.
 
 </Answer>
 
@@ -217,6 +252,4 @@ If the data is not centered, the first component points toward the **mean of the
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize how PCA makes face recognition practical and what it gives up, in your own words.
-</Callout>
+PCA turned each 1,850-pixel face into a short vector of weights on a set of Eigenfaces. 86 components kept 90% of the variance, and 150 kept 94.6%, enough for an RBF SVM to recognize seven people with 85.3% accuracy. The Eigenfaces showed what PCA keeps: the first components capture lighting, framing and overall face shape, while the last ones are fine, noisy detail that can be discarded. Whitening mattered for the SVM. Putting every component on the same scale raised accuracy from 78.7% to 85.3%, though it also means extra low-variance components add noise, so accuracy peaked around 100 components. The method has clear limits. PCA keeps the directions of greatest variance rather than those that best separate people, and it compares pixels at fixed positions. So the misclassified faces were the turned heads, harsh side lighting, big expressions and glasses, and the errors leaned toward the people with the most training images. For practical recognition this points to aligning faces first, or to methods like Fisherfaces and deep embeddings that learn identity rather than variance.

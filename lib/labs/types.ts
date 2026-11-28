@@ -6,9 +6,6 @@
  *     lib/labs/modules/index.ts
  *   - a processor that turns an input image into outputs, which runs inside
  *     the CV web worker, registered in lib/workers/processors.ts
- *
- * Implementing a lab later means adding one definition and one processor.
- * The workbench, inputs, viewer, metrics and snapshots already work.
  */
 
 export type ParamSpec =
@@ -34,10 +31,25 @@ export type ParamSpec =
       key: string;
       label: string;
       default: boolean;
+    }
+  | {
+      kind: "text";
+      key: string;
+      label: string;
+      default: string;
+      placeholder?: string;
     };
 
 export type ParamValue = number | string | boolean;
 export type Params = Record<string, ParamValue>;
+
+/** A file the user can hand to the module, such as a trained model. */
+export type AssetSpec = {
+  key: string;
+  label: string;
+  accept: string;
+  help: string;
+};
 
 export type LabModuleDef = {
   /** Processor id in lib/workers/processors.ts */
@@ -45,6 +57,14 @@ export type LabModuleDef = {
   title: string;
   description: string;
   params: ParamSpec[];
+  /** "none" for modules that work on a built-in dataset instead of an image */
+  input?: "image" | "none";
+  /** Viewer layout to start in */
+  defaultView?: "split" | "side" | "output";
+  /** Files the user may upload for this module */
+  assets?: AssetSpec[];
+  /** Short note shown above the workbench (downloads, data sources) */
+  note?: string;
   /** True for the shared preview used until a lab's own module exists */
   placeholder?: boolean;
 };
@@ -56,7 +76,16 @@ export type LabRunResult = {
   metrics?: Record<string, string | number>;
 };
 
-export type LabProcessor = (input: ImageData, params: Params) => LabRunResult | Promise<LabRunResult>;
+export type ProcessorContext = {
+  /** Files uploaded through the module's asset inputs, by key */
+  assets: Map<string, ArrayBuffer>;
+};
+
+export type LabProcessor = (
+  input: ImageData,
+  params: Params,
+  ctx: ProcessorContext,
+) => LabRunResult | Promise<LabRunResult>;
 
 export function defaultParams(def: LabModuleDef): Params {
   return Object.fromEntries(def.params.map((p) => [p.key, p.default]));

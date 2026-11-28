@@ -1,0 +1,4 @@
+Otsu threshold T = 112, foreground 23.4%
+Region grown from (320, 244): 160261 px (51.3%)
+Watershed regions: 36
+Closed contours: 15

@@ -49,3 +49,9 @@ AGENTS.md
 
 .vercel
 .env*
+
+# ONNX Runtime files copied from node_modules at build time
+/public/ort/
+
+# Generated printable report (python/tools/print_report.py)
+/report/

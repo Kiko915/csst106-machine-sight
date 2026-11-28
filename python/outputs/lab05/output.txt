@@ -1,0 +1,24 @@
+1288 faces of 7 people, 50 x 37 = 1850 features
+train 1030, test 258
+Components for 90% of the variance: 86
+150 components keep 94.6% of the variance
+                   precision    recall  f1-score   support
+
+     Ariel Sharon       1.00      0.64      0.78        11
+     Colin Powell       0.64      0.96      0.77        47
+  Donald Rumsfeld       0.83      0.68      0.75        22
+    George W Bush       0.94      0.91      0.92       119
+Gerhard Schroeder       0.89      0.89      0.89        19
+      Hugo Chavez       1.00      0.54      0.70        13
+       Tony Blair       0.95      0.78      0.86        27
+
+         accuracy                           0.85       258
+        macro avg       0.89      0.77      0.81       258
+     weighted avg       0.88      0.85      0.85       258
+
+Misclassified: 38 of 258
+k=150  whiten=False accuracy 79.5%
+k=50   whiten=True  accuracy 82.9%
+k=100  whiten=True  accuracy 86.0%
+k=150  whiten=True  accuracy 85.3%
+k=200  whiten=True  accuracy 81.8%

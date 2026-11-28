@@ -1,0 +1,29 @@
+{
+  "sample": "Night traffic",
+  "runs": {
+    "night clip2 tiles8": {
+      "Resolution": "960×640",
+      "Process": "767.1 ms",
+      "Original": "mean 54.7, std 48.6, range 0-255",
+      "Equalized": "mean 129.0, std 72.5, range 0-255",
+      "CLAHE": "mean 77.0, std 59.2, range 0-255",
+      "Stretched": "mean 54.7, std 48.6, range 0-255"
+    },
+    "night stretch 2%": {
+      "Resolution": "960×640",
+      "Process": "2329.4 ms",
+      "Original": "mean 54.7, std 48.6, range 0-255",
+      "Equalized": "mean 129.0, std 72.5, range 0-255",
+      "CLAHE": "mean 77.0, std 59.2, range 0-255",
+      "Stretched": "mean 65.5, std 61.7, range 0-255"
+    },
+    "night clip4 tiles8": {
+      "Resolution": "960×640",
+      "Process": "611.8 ms",
+      "Original": "mean 54.7, std 48.6, range 0-255",
+      "Equalized": "mean 129.0, std 72.5, range 0-255",
+      "CLAHE": "mean 90.3, std 63.7, range 0-255",
+      "Stretched": "mean 54.7, std 48.6, range 0-255"
+    }
+  }
+}

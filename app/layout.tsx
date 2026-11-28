@@ -8,6 +8,7 @@ import { Hud } from "@/components/hud/Hud";
 import { LabsMenu } from "@/components/hud/LabsMenu";
 import { Preloader } from "@/components/hud/Preloader";
 import { IrisShutter } from "@/components/transition/IrisShutter";
+import { SiteChrome } from "@/components/SiteChrome";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -38,15 +39,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${mono.variable} ${sans.variable}`}>
       <body suppressHydrationWarning>
-        <SmoothScroll />
-        <SceneCanvas />
+        <SiteChrome>
+          <SmoothScroll />
+          <SceneCanvas />
+        </SiteChrome>
         <main className="relative" style={{ zIndex: "var(--z-content)" }}>
           {children}
         </main>
-        <Hud />
-        <LabsMenu />
-        <IrisShutter />
-        <Preloader />
+        <SiteChrome>
+          <Hud />
+          <LabsMenu />
+          <IrisShutter />
+          <Preloader />
+        </SiteChrome>
       </body>
     </html>
   );

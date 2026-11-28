@@ -43,7 +43,9 @@ export function Workbench({ lab }: { lab: LabMeta }) {
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<ViewMode>("split");
+  const [mode, setMode] = useState<ViewMode>(def.defaultView ?? "split");
+  const [assetNames, setAssetNames] = useState<Record<string, string>>({});
+  const noInput = def.input === "none";
   const [fps, setFps] = useState<number | null>(null);
 
   const viewer = useRef<ViewerHandle>(null);
@@ -168,10 +170,10 @@ export function Workbench({ lab }: { lab: LabMeta }) {
   );
 
   // The first photo loads on the client after hydration (its label and
-  // credit are already the initial state)
+  // credit are already the initial state). Dataset modules start straight away.
   useEffect(() => {
     let alive = true;
-    decodeSample(SAMPLES[0]).then(
+    (noInput ? Promise.resolve(new ImageData(1, 1)) : decodeSample(SAMPLES[0])).then(
       (img) => {
         if (alive && sampleRequest.current === 0) setStill(img);
       },
@@ -182,7 +184,7 @@ export function Workbench({ lab }: { lab: LabMeta }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [noInput]);
 
   useEffect(() => () => stopLive(), [stopLive]);
 
@@ -309,6 +311,18 @@ export function Workbench({ lab }: { lab: LabMeta }) {
   /* ---------- render ---------- */
 
   const setParam = (key: string, value: ParamValue) => setParams((p) => ({ ...p, [key]: value }));
+
+  const onAsset = async (key: string, file: File | undefined) => {
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      await getCvWorker().setAsset(key, Comlink.transfer(buf, [buf]));
+      setAssetNames((a) => ({ ...a, [key]: file.name }));
+      setParams((p) => ({ ...p }));
+    } catch {
+      setError("Could not read that file.");
+    }
+  };
   const outputs = info?.outputs ?? [];
   const activeLabel = outputs[Math.min(active, outputs.length - 1)]?.label ?? "output";
 
@@ -316,7 +330,7 @@ export function Workbench({ lab }: { lab: LabMeta }) {
     const v = viewer.current;
     if (!v) return;
     const meta = { lab, moduleTitle: def.title, outputLabel: activeLabel, params, sourceLabel };
-    if (kind === "output") saveOutput(v.outputCanvas(), meta);
+    if (kind === "output" || noInput) saveOutput(v.outputCanvas(), meta);
     else saveComparison(v.inputCanvas(), v.outputCanvas(), meta);
   };
 
@@ -328,9 +342,31 @@ export function Workbench({ lab }: { lab: LabMeta }) {
           Lab {pad2(lab.number)} processing is not implemented yet. Inputs, live video, the viewer and export already work.
         </p>
       ) : null}
+      {def.note ? <p className="t-meta mb-6 max-w-[80ch] border-l border-mute-2 pl-3">{def.note}</p> : null}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Input */}
+        {noInput ? (
+          <div className="lg:col-span-3">
+            <PanelTitle>Data</PanelTitle>
+            <dl className="flex flex-col gap-3">
+              {Object.entries(info?.metrics ?? {})
+                .filter(([k]) => /Samples|Train/.test(k))
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="t-meta">{k}</dt>
+                    <dd className="t-body mt-0.5 !text-[12px]">{v}</dd>
+                  </div>
+                ))}
+            </dl>
+            {busy && !info ? <p className="t-meta mt-4 text-accent">Loading the dataset and computing PCA…</p> : null}
+            {error ? (
+              <p role="alert" className="t-body mt-3 border-l border-accent pl-3 !text-[12px] !text-ink">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        ) : (
         <div className="lg:col-span-3">
           <PanelTitle>Input</PanelTitle>
           <Segmented label="Input source" value={tab} options={tabs} onChange={setTab} />
@@ -438,6 +474,7 @@ export function Workbench({ lab }: { lab: LabMeta }) {
           ) : null}
           <video ref={video} playsInline muted className="hidden" />
         </div>
+        )}
 
         {/* Viewer */}
         <div className="lg:col-span-6">
@@ -445,6 +482,7 @@ export function Workbench({ lab }: { lab: LabMeta }) {
             <PanelTitle>
               <span className="text-ink-strong">{def.title}</span>
             </PanelTitle>
+            {noInput ? null : (
             <div className="w-[200px]">
               <Segmented
                 label="View mode"
@@ -457,6 +495,7 @@ export function Workbench({ lab }: { lab: LabMeta }) {
                 ]}
               />
             </div>
+            )}
           </div>
           <Viewer ref={viewer} mode={mode} busy={busy} empty={<span className="t-meta">Choose an input to begin.</span>} />
           {outputs.length > 1 ? (
@@ -489,13 +528,23 @@ export function Workbench({ lab }: { lab: LabMeta }) {
               </button>
             </div>
             <ParamControls specs={def.params} values={params} onChange={setParam} />
+            {def.assets?.map((a) => (
+              <div key={a.key} className="mt-5 flex flex-col gap-2">
+                <span className="t-meta !text-ink">{a.label}</span>
+                <label className="cursor-pointer border border-dashed border-mute-2 px-3 py-2 font-mono text-[11px] text-ink transition-colors hover:border-accent">
+                  {assetNames[a.key] ?? "Choose file"}
+                  <input type="file" accept={a.accept} className="sr-only" onChange={(e) => void onAsset(a.key, e.target.files?.[0])} />
+                </label>
+                <span className="t-meta">{a.help}</span>
+              </div>
+            ))}
           </div>
 
           <div>
             <PanelTitle>Readout</PanelTitle>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
               {[
-                ["Resolution", info?.size ?? "n/a"],
+                ...(noInput ? [] : [["Resolution", info?.size ?? "n/a"]]),
                 ["Process", info ? `${info.timeMs.toFixed(1)} ms` : "n/a"],
                 ...(live ? [["Live", fps != null ? `${fps} fps` : "starting"]] : []),
                 ...Object.entries(info?.metrics ?? {}),

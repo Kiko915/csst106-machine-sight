@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import { Kernel } from "@/components/lab/Kernel";
 import { Callout } from "@/components/lab/Callout";
+import { Figure, FigureGrid } from "@/components/lab/Figure";
 
 const slug = (children: React.ReactNode) =>
   String(Array.isArray(children) ? children.join("") : children)
@@ -20,6 +21,8 @@ const components: MDXComponents = {
   ),
   Kernel,
   Callout,
+  Figure,
+  FigureGrid,
 };
 
 export function useMDXComponents(): MDXComponents {

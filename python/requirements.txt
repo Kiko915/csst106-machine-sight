@@ -1,0 +1,9 @@
+opencv-contrib-python>=4.10
+numpy
+matplotlib
+scikit-learn>=1.4
+# Labs 6 and 7 (YOLO, DeepLabV3) and the model export tool
+ultralytics>=8.3
+torch
+torchvision
+onnx

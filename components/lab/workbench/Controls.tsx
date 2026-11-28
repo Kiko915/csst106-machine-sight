@@ -49,7 +49,7 @@ export function ParamControls({
           );
         }
         if (spec.kind === "select") {
-          const segmented = spec.options.length <= 5;
+          const segmented = spec.options.length <= 4;
           return (
             <div key={spec.key} className="flex flex-col gap-2">
               <span id={`${id}-label`} className="t-meta !text-ink">
@@ -90,6 +90,23 @@ export function ParamControls({
                   ))}
                 </select>
               )}
+            </div>
+          );
+        }
+        if (spec.kind === "text") {
+          return (
+            <div key={spec.key} className="flex flex-col gap-2">
+              <label htmlFor={id} className="t-meta !text-ink">
+                {spec.label}
+              </label>
+              <input
+                id={id}
+                type="text"
+                value={String(values[spec.key] ?? "")}
+                placeholder={spec.placeholder}
+                onChange={(e) => onChange(spec.key, e.target.value)}
+                className="border border-mute bg-bg px-2 py-1.5 font-mono text-[12px] text-ink-strong placeholder:text-mute-2"
+              />
             </div>
           );
         }

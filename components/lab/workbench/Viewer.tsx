@@ -35,7 +35,7 @@ export function Viewer({
   const probe = useRef<HTMLDivElement>(null);
   const crossX = useRef<HTMLDivElement>(null);
   const crossY = useRef<HTMLDivElement>(null);
-  const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
+  const [dims, setDims] = useState<{ w: number; h: number; ow: number; oh: number } | null>(null);
   const [split, setSplit] = useState(50);
   const dragging = useRef(false);
 
@@ -56,7 +56,11 @@ export function Viewer({
           }
           canvas.getContext("2d")!.putImageData(img, 0, 0);
         }
-        setDims((d) => (d && d.w === input.width && d.h === input.height ? d : { w: input.width, h: input.height }));
+        const ow = output?.width ?? input.width;
+        const oh = output?.height ?? input.height;
+        setDims((d) =>
+          d && d.w === input.width && d.h === input.height && d.ow === ow && d.oh === oh ? d : { w: input.width, h: input.height, ow, oh },
+        );
       },
       inputCanvas: () => inRef.current,
       outputCanvas: () => outRef.current,
@@ -65,7 +69,8 @@ export function Viewer({
   );
 
   const readout = useCallback((clientX: number, clientY: number, target: HTMLElement) => {
-    const img = inData.current;
+    // In output view the probe reads the output's own pixels
+    const img = mode === "output" && outData.current ? outData.current : inData.current;
     if (!img || !probe.current) return;
     const r = target.getBoundingClientRect();
     const u = (clientX - r.left) / r.width;
@@ -79,7 +84,8 @@ export function Viewer({
       const [a, b, c] = [d.data[i], d.data[i + 1], d.data[i + 2]];
       return a === b && b === c ? String(a) : `${a} ${b} ${c}`;
     };
-    probe.current.textContent = `x ${x}  y ${y}   in ${px(img)}   out ${px(outData.current)}`;
+    probe.current.textContent =
+      mode === "output" ? `x ${x}  y ${y}   value ${px(img)}` : `x ${x}  y ${y}   in ${px(img)}   out ${px(outData.current)}`;
     const sr = stage.current?.getBoundingClientRect();
     if (sr && crossX.current && crossY.current) {
       crossX.current.style.transform = `translateX(${clientX - sr.left}px)`;
@@ -87,7 +93,7 @@ export function Viewer({
       crossX.current.style.opacity = "1";
       crossY.current.style.opacity = "1";
     }
-  }, []);
+  }, [mode]);
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const target = (e.target as HTMLElement).closest("canvas") ?? inRef.current;
@@ -122,9 +128,11 @@ export function Viewer({
     return () => window.removeEventListener("pointerup", up);
   }, []);
 
-  const aspect = dims ? dims.w / dims.h : 4 / 3;
+  const aspect = dims ? (mode === "output" ? dims.ow / dims.oh : dims.w / dims.h) : 4 / 3;
+  const outAspect = dims ? dims.ow / dims.oh : 4 / 3;
   const frame = "relative w-full overflow-hidden bg-bg-raised";
-  const canvasCls = "absolute inset-0 h-full w-full";
+  // object-contain letterboxes outputs whose size differs from the input
+  const canvasCls = "absolute inset-0 h-full w-full object-contain";
 
   return (
     <div className="flex flex-col gap-2">
@@ -141,7 +149,7 @@ export function Viewer({
               <canvas ref={inRef} className={canvasCls} />
               <figcaption className="t-meta absolute left-2 top-2 bg-bg/70 px-1">Input</figcaption>
             </figure>
-            <figure className={frame} style={{ aspectRatio: aspect }}>
+            <figure className={frame} style={{ aspectRatio: outAspect }}>
               <canvas ref={outRef} className={canvasCls} />
               <figcaption className="t-meta absolute left-2 top-2 bg-bg/70 px-1">Output</figcaption>
             </figure>

@@ -20,9 +20,37 @@ The home page is a scroll-driven 3D story that follows light through a machine v
 
 The **LABS** button in the top right corner opens the full index from any page.
 
+## What each workbench runs
+
+| Lab | In the browser | Libraries |
+| --- | --- | --- |
+| 01 Images | Shape and memory, BGR channels, grayscale, pixel read and write, crop, resize, rotate | TypeScript |
+| 02 Edge Detection | Gaussian blur, Sobel x / y / magnitude, Canny with all five stages | TypeScript |
+| 03 Histogram | Histograms with CDF, global equalization, CLAHE, contrast stretching, luminance equalization | TypeScript |
+| 04 SURF | SURF and U-SURF (Fast-Hessian, 64-D descriptor) and SIFT written from the papers; ORB; matching against a rotated, scaled copy checked against the known transform | TypeScript, OpenCV.js |
+| 05 PCA | LFW faces, PCA (Gram matrix and Lanczos), whitening, RBF SVM (SMO, one-vs-one, balanced weights), Eigenfaces, classification report | TypeScript |
+| 06 YOLOv11 | YOLOv11n (COCO) letterbox, inference, decoding and NMS; load your own trained ONNX model | ONNX Runtime Web (WebGPU or WebAssembly) |
+| 07 Segmentation | Otsu, adaptive thresholding, region growing, marker-based watershed, Canny contours, DeepLabV3 semantic segmentation | TypeScript, OpenCV.js, ONNX Runtime Web |
+
+Each result was checked against a Python reference: the same pixel values in Lab 1, the same Canny and histogram statistics in Labs 2 and 3, OpenCV's SIFT keypoint count in Lab 4, scikit-learn's 85.3% accuracy in Lab 5, Ultralytics' detections in Lab 6 and torchvision's DeepLabV3 output in Lab 7. The figures in each lab's Results section were captured from the workbench and are in `public/results/`.
+
+## Python programs
+
+`python/` holds the OpenCV and scikit-learn programs the lab sheets ask for, one per lab, with their saved outputs. See [python/README.md](python/README.md).
+
+## Printed report
+
+`/report` renders all seven activities as one A4 document (cover, contents, and each activity's objectives, theory, procedure, results, answers and conclusion) from the same MDX files as the lab pages, so the printed copy always matches the site. To save it as a PDF with page numbers in the contents, start the site and run:
+
+```bash
+python python/tools/print_report.py http://localhost:3000/report
+```
+
+The PDF is written to `report/CSST106-Laboratory-Report.pdf` (ignored by git).
+
 ## Running locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 20.9 or newer. `npm run dev` and `npm run build` first copy ONNX Runtime's WebAssembly files into `public/ort/`.
 
 ```bash
 npm install
@@ -41,7 +69,11 @@ lib/labs/meta.ts         lab registry: order, titles, objectives, status
 lib/labs/modules/        workbench module definitions (parameters)
 lib/labs/processors/     image processing functions, run in the worker
 lib/workers/             the computer vision Web Worker and its loader table
-lib/cv/                  sample photos, credits and image loading
+lib/cv/                  image operations, drawing, SURF, SIFT, PCA, SVM, OpenCV.js and ONNX loaders
+public/models/           YOLOv11n and DeepLabV3 in ONNX format
+public/data/lfw/         the LFW faces used by Lab 5
+public/results/          figures captured from the workbench for the lab reports
+python/                  Python lab programs, their outputs and the model export tools
 components/scene/        WebGL: the procedural camera, the Pixel Field, overlays
 components/home/         home page chapters and scroll wiring
 components/lab/          lab page template and the workbench
@@ -49,9 +81,9 @@ components/hud/          viewfinder HUD, LABS menu, preloader, scroll ruler
 components/transition/   iris shutter page transition
 ```
 
-## Adding a lab's processing module
+## How a lab module works
 
-Each lab page already has a working workbench (inputs, worker, viewer, readout, export) running a shared preview module. To implement a lab:
+Each lab's workbench runs a processor in a Web Worker. To change one or add a new lab:
 
 1. Write a processor in `lib/labs/processors/<name>.ts`. It receives an `ImageData` and the parameter values, and returns one or more labelled output images plus optional metrics:
 
@@ -73,6 +105,7 @@ Use **Save figure for report** in the workbench to export input and output side 
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
 - three.js through React Three Fiber, GSAP ScrollTrigger and SplitText, Lenis
 - Comlink Web Worker for image processing
+- OpenCV.js (`@techstark/opencv-js`) and ONNX Runtime Web
 - MDX for lab content
 
 ## Image credits
@@ -89,6 +122,16 @@ Sample photographs are from Wikimedia Commons, resized to 1280 px wide.
 | [Coins](https://commons.wikimedia.org/wiki/File:Coins_left_on_table.jpg) | miguesmart | Public domain |
 
 The boxes drawn in the home page detection chapter are hand-annotated ground truth for the street photo, not model output.
+
+## Models and data
+
+| Item | Source | License |
+| --- | --- | --- |
+| YOLOv11n | [Ultralytics](https://github.com/ultralytics/ultralytics), exported to ONNX | AGPL-3.0 |
+| DeepLabV3 MobileNetV3-Large | [torchvision](https://pytorch.org/vision/stable/models/deeplabv3.html), COCO with VOC labels, exported to ONNX | BSD-3-Clause |
+| Labeled Faces in the Wild | [University of Massachusetts](http://vis-www.cs.umass.edu/lfw/) via `sklearn.datasets.fetch_lfw_people` | For research and education |
+
+Because YOLOv11 is AGPL-3.0, this project's source code is public.
 
 ## Author
 

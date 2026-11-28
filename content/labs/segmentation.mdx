@@ -68,12 +68,17 @@ t, otsu = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 adaptive = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
                                  cv2.THRESH_BINARY, 31, 2)
 
-# watershed markers from the distance transform
-dist = cv2.distanceTransform(otsu, cv2.DIST_L2, 5)
-_, sure_fg = cv2.threshold(dist, 0.5 * dist.max(), 255, 0)
-sure_bg = cv2.dilate(otsu, np.ones((3, 3), np.uint8), iterations=3)
-unknown = cv2.subtract(sure_bg, sure_fg.astype(np.uint8))
-_, markers = cv2.connectedComponents(sure_fg.astype(np.uint8))
+# watershed markers: local peaks of the distance transform, so touching
+# coins of different sizes each get one (a global 0.5 * dist.max() would
+# keep only the largest blob)
+kernel = np.ones((3, 3), np.uint8)
+opening = cv2.morphologyEx(otsu, cv2.MORPH_OPEN, kernel, iterations=2)
+sure_bg = cv2.dilate(opening, kernel, iterations=3)
+dist = cv2.distanceTransform(opening, cv2.DIST_L2, 5)
+local_max = cv2.dilate(dist, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+sure_fg = ((dist >= 0.5 * local_max) & (dist >= 3)).astype(np.uint8) * 255
+unknown = cv2.subtract(sure_bg, sure_fg)
+_, markers = cv2.connectedComponents(sure_fg)
 markers = markers + 1
 markers[unknown == 255] = 0
 markers = cv2.watershed(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), markers)
@@ -84,9 +89,28 @@ contours, _ = cv2.findContours(edges, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add the thresholding, region-based, edge-based and semantic results side by side, IoU values if you have ground truth, and your comparison of use cases, limitations and computational cost.
-</Callout>
+Two images were used. The *Coins* sample (640 x 488), dark coins on light paper, is the classic test for thresholding and watershed. The *Pedestrians* street scene (960 x 723) has uneven light and many object types, where the classical methods struggle and semantic segmentation is needed. The classical results are reproduced by `python/lab07_segmentation.py`: Otsu chose T = 112 with 23.4% foreground and found 15 closed contours in both, and watershed found 36 regions against 37 here. The semantic results were checked against torchvision's DeepLabV3 in Python (motorbike 1.0%, car 1.0%, person 0.6% there, against 1.1%, 0.9% and 0.5% here). No ground-truth masks were available, so the comparison is visual and by region counts rather than IoU.
+
+<Figure src="/results/lab07/coins-figure.jpg" caption="Figure 1. Coins: Otsu and adaptive thresholding, region growing from the image center, marker-based watershed and Canny contours." />
+
+**Thresholding.** Otsu's method picked **T = 112** automatically and labelled 23.4% of the image as foreground. Every coin became a clean white blob in one step, because the coins are much darker than the paper. It also caught everything else that is dark: the printed text, the colored strips along the top edge and the dark table in the corner. It uses intensity only and cannot tell a coin from a letter. Adaptive thresholding (Gaussian, 31 x 31 block, C = 2) compares each pixel with its own neighbourhood, so it is unaffected by the shading across the paper. But it responds to local texture rather than to whole objects: the coins came out as outlines and rims with speckle across the paper. It is better suited to documents than to solid objects.
+
+**Region-based.** Region growing from a seed at the image center landed on the paper between the coins. It spread over 56.1% of the image, the whole connected sheet of paper, and stopped at the coins and the printed text, so it segmented the background rather than an object. Its result depends entirely on where the seed is. Marker-based **watershed** separated the touching coins into their own colored regions, with boundaries (red) at the contact points. Overlapping coins whose distance peaks merged, like the stack on the left, stayed as one region. In total it found 37 regions: one per coin group plus extra regions on the dark strips along the top edge and the table corner, an example of over-segmentation from markers on unwanted dark areas.
+
+**Edge-based.** Canny (100 / 200) followed by closing and contour filling produced **15 closed contours**: the coins with sharp boundaries, plus some of the larger printed words. Where touching coins share an edge the contours merge, and any gap in an edge would leave a contour open and unfilled.
+
+<Figure src="/results/lab07/pedestrians-figure.jpg" caption="Figure 2. The Pedestrians scene with all methods, including DeepLabV3 semantic segmentation." />
+
+**On the street scene** the classical methods break down. Otsu (T = 134) split the image into the bright sky and everything dark (77.5% foreground), not into objects. Adaptive thresholding outlined every edge and texture in the scene. Region growing from the center filled the brick building (2.3% of the image). Watershed produced 33 regions dominated by one large area, and Canny gave 9 closed contours, mostly the sky. None of them know what a person or a car is.
+
+<FigureGrid>
+<Figure src="/results/lab07/pedestrians-semantic.jpg" caption="Figure 3. DeepLabV3 on Pedestrians: person, car and motorbike pixels." />
+<Figure src="/results/lab07/street-semantic.jpg" caption="Figure 4. DeepLabV3 on Street, Quezon City: the jeepneys and the truck all become one class, bus (9.6%)." />
+</FigureGrid>
+
+**Semantic segmentation** with DeepLabV3 (MobileNetV3, 21 PASCAL VOC classes) labelled the pixels by meaning. In the pedestrian scene it found **persons, a car and motorbikes**, small objects that thresholding could not isolate. Two limits showed clearly. On the Quezon City street, both jeepneys and the yellow truck were painted as a single class, **bus**, covering 9.6% of the image. VOC has no jeepney or truck class, so the network chose the nearest one. And semantic segmentation gives one label per class, not per object, so the vehicles are not separated from each other (that needs instance segmentation).
+
+**Computational cost.** Otsu thresholding and region growing took a few milliseconds. The whole classical set, including watershed and contours with OpenCV.js, ran in about 1.7 to 3 seconds in the browser, most of it OpenCV setup and watershed. DeepLabV3 needed a 44 MB model and about 0.8 seconds per image on the GPU after the first run (about 4 seconds the first time, compiling the shaders). It is far heavier, but it is the only method that understood the scene.
 
 ## Questions
 
@@ -127,6 +151,4 @@ The four techniques differ in **what information they use** to decide which pixe
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize when each segmentation technique is the right choice, in your own words.
-</Callout>
+The four approaches use increasingly rich information and fit different situations. Thresholding, by intensity alone, is the right choice when objects and background differ clearly in brightness. Otsu isolated every coin in one fast step, but it also took every other dark thing, and on the street scene it only separated sky from shadow. Region-based methods add spatial connectivity. Region growing depends on a good seed, and watershed with distance-transform markers is the tool for separating touching objects like the coins, provided the markers are placed carefully to avoid over-segmentation. Edge-based segmentation gives precise outlines when boundaries are strong and closed, but merges touching objects and fails on gaps. For real scenes with uneven lighting and many kinds of objects, only semantic segmentation worked, because DeepLabV3 labels pixels by meaning: people, cars and motorbikes. It needs a trained model and much more computation, knows only its training classes (jeepneys became buses), and does not separate individual objects. In practice the classical methods suit controlled scenes such as inspection, documents and coins, and the learned models suit open-world scenes.

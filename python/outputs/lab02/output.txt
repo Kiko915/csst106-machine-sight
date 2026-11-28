@@ -1,0 +1,6 @@
+Sobel magnitude: mean 47.5, max 621
+Canny (100, 200): 42985 edge pixels (6.22%)
+Canny (50, 150), 3x3 blur: 9.24% edge pixels
+Canny (100, 200), 3x3 blur: 6.22% edge pixels
+Canny (150, 300), 3x3 blur: 3.57% edge pixels
+Canny (100, 200), 5x5 blur: 4.30% edge pixels

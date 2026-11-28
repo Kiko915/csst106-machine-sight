@@ -1,0 +1,40 @@
+{
+  "sample": "Street, Quezon City",
+  "note": "Second image = input rotated by angle and scaled by 0.8; features on a 640 px copy",
+  "runs": {
+    "rot30 scale0.8 h400": {
+      "Resolution": "960×720",
+      "Process": "11882.6 ms",
+      "SURF keypoints @100": "2617",
+      "SURF keypoints @400": "1583",
+      "SURF keypoints @1000": "926",
+      "SURF matches": "240 (86% correct)",
+      "SURF time": "1612 ms",
+      "U-SURF matches": "24 (8% correct)",
+      "U-SURF time": "1624 ms",
+      "SIFT matches": "1081 (97% correct)",
+      "SIFT time": "5655 ms",
+      "ORB matches": "261 (99% correct)",
+      "ORB time": "122 ms",
+      "Work size": "640 x 480",
+      "SURF descriptor": "64-D"
+    },
+    "rot0 scale0.8 h400": {
+      "Resolution": "960×720",
+      "Process": "8673.4 ms",
+      "SURF keypoints @100": "2617",
+      "SURF keypoints @400": "1583",
+      "SURF keypoints @1000": "926",
+      "SURF matches": "409 (91% correct)",
+      "SURF time": "1243 ms",
+      "U-SURF matches": "477 (91% correct)",
+      "U-SURF time": "1087 ms",
+      "SIFT matches": "1094 (98% correct)",
+      "SIFT time": "4646 ms",
+      "ORB matches": "270 (99% correct)",
+      "ORB time": "65 ms",
+      "Work size": "640 x 480",
+      "SURF descriptor": "64-D"
+    }
+  }
+}

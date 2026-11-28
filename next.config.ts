@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   },
   turbopack: {
     root: process.cwd(),
+    // OpenCV.js has Node-only branches that require these; browsers get an empty module
+    resolveAlias: {
+      fs: { browser: "./lib/empty-module.js" },
+      path: { browser: "./lib/empty-module.js" },
+      crypto: { browser: "./lib/empty-module.js" },
+    },
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

@@ -66,9 +66,37 @@ canny = cv2.Canny(blur, 100, 200)
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add the original, Sobel and Canny images side by side and describe what each method found: edge thickness, continuity, sensitivity to texture and noise, and the effect of the Canny thresholds.
-</Callout>
+The results below come from the workbench on *Street, Quezon City* (960 x 720) with the sheet's settings: a 3 x 3 Gaussian blur, 3 x 3 Sobel kernels and Canny thresholds of 100 and 200. The program `python/lab02_edge_detection.py` runs the same steps with OpenCV and gives matching results (6.22% Canny edge pixels against 6.57% here, the small gap coming from slightly different resizing).
+
+<Figure src="/results/lab02/original-sobel-canny.jpg" caption="Figure 1. Original image, Sobel gradient magnitude and Canny edges, side by side (3 x 3 blur, Canny 100 / 200)." />
+
+**Sobel.** The Sobel map is a grayscale image of gradient strength, with a mean magnitude of 48.8 and a maximum of 640. The jeepney bodies, the lane markings and the building edges show up as bright bands two to four pixels wide. Everything with any texture also responds: the asphalt, the tree leaves and the shop signs all appear as a faint gray haze, because Sobel gives every intensity change some value and makes no decision about what counts as an edge.
+
+<FigureGrid>
+<Figure src="/results/lab02/sobel-x.jpg" caption="Figure 2. Sobel x: responds to vertical edges such as poles, building corners and the sides of the jeepneys." />
+<Figure src="/results/lab02/sobel-y.jpg" caption="Figure 3. Sobel y: responds to horizontal edges such as rooflines, bumpers and the road markings seen at a shallow angle." />
+</FigureGrid>
+
+**Canny.** Canny turns the same gradient into a binary map. Only 45,416 pixels (6.57% of the image) were marked as edges, each line one pixel wide. Figure 4 shows how it gets there. Non-maximum suppression thins the Sobel bands to their center lines. The double threshold then splits the remaining pixels into 27,128 strong candidates (above 200) and 32,674 weak ones (between 100 and 200). Hysteresis kept only the 18,288 weak pixels connected to a strong edge and dropped the rest. That is why outlines stay continuous while isolated texture responses on the road disappear.
+
+<Figure src="/results/lab02/canny-stages.jpg" caption="Figure 4. The five Canny stages: Gaussian blur, gradient magnitude |Gx| + |Gy| (as in OpenCV), non-maximum suppression, the double threshold (strong in white, weak in gray) and the final edges after hysteresis." />
+
+**Effect of the thresholds and the blur.** Changing the parameters showed how much Canny depends on them:
+
+| Blur | Low / high | Edge pixels | Strong | Weak kept |
+| --- | --- | --- | --- | --- |
+| 3 x 3 | 50 / 150 | 67,279 (9.73%) | 39,777 | 27,502 |
+| 3 x 3 | 100 / 200 | 45,416 (6.57%) | 27,128 | 18,288 |
+| 3 x 3 | 150 / 300 | 26,584 (3.85%) | 11,597 | 14,987 |
+| 5 x 5 | 100 / 200 | 29,241 (4.23%) | 15,607 | 13,634 |
+
+<FigureGrid cols={3}>
+<Figure src="/results/lab02/canny-50-150.jpg" caption="Figure 5. Canny 50 / 150: more detail, but also texture from the road and trees." />
+<Figure src="/results/lab02/canny-150-300.jpg" caption="Figure 6. Canny 150 / 300: only the strongest outlines remain, and some become broken." />
+<Figure src="/results/lab02/canny-5x5.jpg" caption="Figure 7. A 5 x 5 blur at 100 / 200: smoother, with fine texture removed before the gradient." />
+</FigureGrid>
+
+Lowering the thresholds to 50 / 150 found 48% more edge pixels, most of them texture on the asphalt and the trees. Raising them to 150 / 300 cut the count to 3.85% and kept the vehicle and building outlines, though some edges broke into pieces. A larger 5 x 5 blur had a similar cleaning effect at the default thresholds (4.23%), and it also lowered the Sobel maximum from 640 to 490, because blurring spreads each edge over more pixels before the gradient is taken.
 
 ## Questions
 
@@ -97,6 +125,4 @@ In short, Sobel is a measurement of edge strength that keeps detail and directio
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize the difference between gradient-based and Canny edge detection, in your own words.
-</Callout>
+Sobel and Canny both measure the image gradient, but they answer different questions. Sobel measures how strongly the intensity changes at every pixel. On the street photo it produced thick, soft edges and a gray haze over every textured surface, which is useful when the strength or direction of the gradient itself matters. Canny decides where the edges are. Non-maximum suppression, a double threshold and hysteresis turned the same gradient into thin, connected, one-pixel outlines covering only 6.57% of the image. The experiments showed that this decision depends on the settings: lower thresholds bring back texture and noise, higher thresholds or a larger blur keep only the strongest boundaries at the cost of some broken edges. For tasks that need clean object outlines, such as finding contours, Canny is the better choice. Its thresholds should be tuned to the image rather than left at fixed values.

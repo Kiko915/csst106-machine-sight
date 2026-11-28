@@ -9,8 +9,10 @@ export const site = {
   school: "Laguna State Polytechnic University",
   term: "1st Semester, AY 2026-2027",
   student: "Francis Mistica",
-  section: "",
-  instructor: "",
+  program: "Bachelor of Science in Computer Science",
+  section: "BSCS-4A",
+  instructor: "Sir Jeremy Reyes",
+  url: "https://machinesight.francismistica.me",
   github: "https://github.com/Kiko915",
   repo: "https://github.com/Kiko915/csst106-machine-sight",
   description:

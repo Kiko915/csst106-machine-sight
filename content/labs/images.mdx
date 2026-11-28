@@ -20,7 +20,7 @@ Pixels are addressed by **row then column**, `img[y, x]`, starting from the top-
 
 ## Workbench
 
-Load a sample, an upload or the webcam, then read pixel values by hovering the image.
+Load a sample, an upload or the webcam. The module reports the shape, data type and memory, reads and changes a pixel, and crops, resizes and rotates the image. Hover the image to read pixel values.
 
 <Workbench />
 
@@ -56,9 +56,37 @@ rotated = cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE)
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add your screenshots of the original, grayscale and manipulated images, the pixel values you recorded, and what you observed when changing a pixel, cropping, resizing and rotating.
-</Callout>
+The results below come from the workbench on the sample photo *Street, Quezon City* with the default parameters. The Python program `python/lab01_images.py` prints the same shape, memory and pixel values.
+
+<Figure src="/results/lab01/report-figure.jpg" caption="Figure 1. The original, grayscale and manipulated images: a 15 x 15 block around pixel (595, 417) set to red, a cropped region of interest, the image resized to half and rotated 90 degrees clockwise." />
+
+| Property | Value |
+| --- | --- |
+| Shape (height, width, channels) | (720, 960, 3) |
+| Data type | uint8, values 0 to 255 |
+| Memory | 2,073,600 values, 2,025 KB |
+| Pixel at x = 595, y = 417 (B, G, R) | 58, 59, 57 |
+| Gray value of that pixel | 58 |
+| Cropped ROI | 384 x 324 |
+| Resized (x0.5) | 480 x 360 |
+| Rotated 90 degrees clockwise | 720 x 960 |
+
+**Representation.** The photo is a 720 x 960 x 3 array of unsigned 8-bit integers: 720 rows, 960 columns and three channels, so 2,073,600 numbers in about 2 MB. Grayscale conversion removes the channel axis and leaves a (720, 960) array, one third of the data. The pixel at (595, 417), on the grille of the silver jeepney, has nearly equal channel values (58, 59, 57), which is why it looks neutral dark gray. Its gray value checks out against the formula: 0.299 x 57 + 0.587 x 59 + 0.114 x 58 = 58.3, stored as 58.
+
+<FigureGrid>
+<Figure src="/results/lab01/bgr-channels.jpg" caption="Figure 2. The three channels shown as grayscale maps, in OpenCV's B, G, R order." />
+<Figure src="/results/lab01/pixel-zoom.png" caption="Figure 3. The edited pixel block, enlarged. Reading the pixel back returns (0, 0, 255): pure red in BGR order." narrow />
+</FigureGrid>
+
+**Channels.** Each channel is a brightness map of one primary color. The blue jeepney on the left is bright in the B channel and dark in R. The yellow truck and the yellow-and-black road barriers are the opposite: bright in R and G, dark in B, because yellow light is red plus green. The white sky and road markings are bright in all three. This is also why the channel order matters: displaying OpenCV's BGR array as RGB would paint the blue jeepney orange.
+
+**Pixel editing.** Assigning `(0, 0, 255)` to the block changed exactly those 225 pixels and nothing else, and reading the center back returned `[0, 0, 255]`. An image really is just an array that can be indexed and written like any other.
+
+**Crop, resize and rotate.** These three operations behave differently:
+
+- **Cropping** is array slicing. The 384 x 324 ROI keeps the original pixel values untouched and only discards the rest.
+- **Resizing** to 480 x 360 creates a new grid whose pixels are interpolated from their neighbours. Fine detail is lost: the small text on the shop signs is no longer readable.
+- **Rotating** by exactly 90 degrees swaps the width and height (960 x 720 becomes 720 x 960) and moves every pixel to a new position without interpolation, so it is lossless.
 
 ## Questions
 
@@ -100,6 +128,4 @@ Channels can also be used separately. Converting to grayscale reduces the data t
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize what you learned about image representation and manipulation, in your own words.
-</Callout>
+A digital image is a grid of numbers. A color photo here was a 720 x 960 x 3 array of 8-bit values in OpenCV's BGR order, and each channel on its own is a grayscale map of how much blue, green or red light reached that point. Because the image is an array, every manipulation in this lab came down to array operations: indexing to read and write a pixel, slicing to crop, building a new grid with interpolation to resize, and rearranging rows and columns to rotate. The exercise also showed which operations lose information. Cropping and 90-degree rotation keep every remaining pixel exact, while resizing to half discards fine detail that cannot be recovered. These basics underlie every later lab, since edge detection, histograms, features and neural networks all start from the same array of pixel values.

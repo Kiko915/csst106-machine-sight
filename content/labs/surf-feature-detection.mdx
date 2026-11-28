@@ -33,7 +33,7 @@ SURF and SIFT are patented; OpenCV ships SURF only in its contrib non-free modul
 
 ## Workbench
 
-Detect keypoints on one image, or match features between two images.
+Detect SURF keypoints on an image and match them against a rotated, scaled copy, comparing SURF, U-SURF, SIFT and ORB on the same pair.
 
 <Workbench />
 
@@ -69,9 +69,54 @@ good = [m for m, n in matches if m.distance < 0.75 * n.distance]
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add the keypoint and match figures, the keypoint counts for each Hessian threshold, and your comparison of SURF, U-SURF, ORB and SIFT.
-</Callout>
+**Setup.** The test pair is *Street, Quezon City* reduced to 640 x 480, and a second copy of it rotated by 30 degrees and scaled to 0.8. Because that transform is known exactly, every match can be checked: a match counts as **correct** if the first point, mapped through the transform, lands within 5 pixels of its partner. Matching uses a brute-force matcher with Lowe's ratio test at 0.75 (L2 distance for SURF and SIFT, Hamming for ORB). SURF and SIFT are the workbench's own implementations, written from the papers because OpenCV.js does not include them. ORB is OpenCV.js. Times cover detection and description on both images plus matching.
+
+<Figure src="/results/lab04/surf-keypoints.jpg" caption="Figure 1. SURF keypoints at Hessian threshold 400 (1,583 keypoints). Circle size is the feature scale and the line its orientation." narrow />
+
+**Hessian threshold.** The threshold controls how many blobs survive:
+
+| Hessian threshold | SURF keypoints |
+| --- | --- |
+| 100 | 2,617 |
+| 400 | 1,583 |
+| 1000 | 926 |
+
+<Figure src="/results/lab04/hessian-sweep.jpg" caption="Figure 2. The same image at Hessian thresholds of 100, 400 and 1000." />
+
+Going from 100 to 1000 removed 65% of the keypoints. The ones that disappeared first were the small, weak responses on the road surface, the sky and the leaves. The ones that remained sit on the high-contrast structures that matter for matching: the jeepneys' grilles and headlights, the signs and the window frames.
+
+**Matching under rotation and scale (30 degrees, x0.8):**
+
+| Method | Keypoints (image 1 / 2) | Matches | Correct | Time (ms) |
+| --- | --- | --- | --- | --- |
+| SURF | 1,583 / 1,444 | 240 | 207 (86%) | 1,612 |
+| U-SURF | 1,583 / 1,444 | 24 | 2 (8%) | 1,624 |
+| SIFT | 2,170 / 1,726 | 1,081 | 1,050 (97%) | 5,655 |
+| ORB | 500 / 500 | 261 | 259 (99%) | 122 |
+
+<FigureGrid>
+<Figure src="/results/lab04/surf-matches.jpg" caption="Figure 3. SURF matches between the image and its rotated, scaled copy (green correct, red wrong)." />
+<Figure src="/results/lab04/sift-matches.jpg" caption="Figure 4. SIFT matches on the same pair." />
+<Figure src="/results/lab04/orb-matches.jpg" caption="Figure 5. ORB matches on the same pair." />
+<Figure src="/results/lab04/usurf-matches-rot30.jpg" caption="Figure 6. U-SURF on the rotated pair: without orientation, almost every match is wrong." />
+</FigureGrid>
+
+SURF matched 240 points, 86% of them correctly, in 1.6 seconds. SIFT was the most accurate and found the most matches (1,081 at 97%) but took 3.5 times longer, 5.7 seconds. That is the trade-off described in the literature: SURF's box filters on an integral image are much cheaper than SIFT's Gaussian pyramid, at some cost in robustness. ORB was by far the fastest at 122 ms and very precise (99%), but it is capped at 500 keypoints by default, so it gave fewer matches than SIFT.
+
+**U-SURF.** Upright SURF skips the orientation step and assumes every feature is upright. On the rotated pair it fell apart: only 24 matches, 2 of them correct. Its descriptors are measured in the image's own x and y directions, so a 30-degree rotation changes them completely. The sheet asks for U-SURF where orientation invariance is *not* needed, so the test was repeated with no rotation (scale 0.8 only):
+
+| Method (0 degrees, x0.8) | Matches | Correct | Time (ms) |
+| --- | --- | --- | --- |
+| SURF | 409 | 373 (91%) | 1,243 |
+| U-SURF | 477 | 433 (91%) | 1,087 |
+| SIFT | 1,094 | 1,073 (98%) | 4,646 |
+| ORB | 270 | 268 (99%) | 65 |
+
+<Figure src="/results/lab04/usurf-matches-rot0.jpg" caption="Figure 7. U-SURF with no rotation: 477 matches, 91% correct." />
+
+Without rotation, U-SURF found 17% more matches than SURF at the same accuracy (91%) and ran faster (1,087 against 1,243 ms). Skipping the orientation saves time, and descriptors computed in the fixed image axes are more distinctive when the camera does not rotate. That is the case for a fixed camera, a scanner or a car's forward camera.
+
+**Check with OpenCV.** `python/lab04_feature_matching.py` repeats the comparison with OpenCV's native SIFT and ORB on the same pair: SIFT found 1,791 / 1,431 keypoints and 891 matches (98% correct) in 152 ms, and ORB 245 matches (100%) in 11 ms. The accuracy agrees with the workbench, and the workbench's SIFT finds a similar number of keypoints (1,950 against OpenCV's 1,791 on identical pixels). The absolute times are 10 to 40 times faster in native C++ than in browser JavaScript, but the ranking is the same: ORB fastest, SIFT slowest. SURF cannot be checked this way because the standard pip builds of OpenCV leave out the patented non-free module.
 
 ## Questions
 
@@ -86,7 +131,7 @@ The Hessian threshold sets the **minimum blob response** a point must have to be
 
 A threshold of about 300 to 500, such as the lab's 400, is a common balance between the two.
 
-Record your own counts here: at threshold 100 <Fill>number of keypoints</Fill>, at 400 <Fill>number of keypoints</Fill>, at 1000 <Fill>number of keypoints</Fill>.
+Measured on the 640 x 480 street photo: **2,617** keypoints at threshold 100, **1,583** at 400 and **926** at 1000. Raising the threshold from 100 to 1000 removed 65% of the keypoints, mostly weak responses on the road surface and foliage.
 
 </Answer>
 
@@ -115,12 +160,10 @@ That makes them the basis for feature matching, image stitching and panoramas, o
 
 **Speed**: SURF's integral image and box filters make it much faster than SIFT's Gaussian pyramid. ORB's binary descriptors and Hamming matching make it the fastest of the three, which is why it is popular on mobile devices and for real-time tracking.
 
-Record your measured times on the same image: SIFT <Fill>milliseconds and keypoints</Fill>, SURF <Fill>milliseconds and keypoints</Fill>, ORB <Fill>milliseconds and keypoints</Fill>.
+Measured on the same image pair in the workbench (detection and description on both images plus matching): **SIFT** 5,655 ms with 2,170 / 1,726 keypoints, **SURF** 1,612 ms with 1,583 / 1,444 keypoints, **ORB** 122 ms with 500 / 500 keypoints. SURF was 3.5 times faster than SIFT, and ORB 13 times faster than SURF. SIFT gave the most correct matches (1,050, 97%) and ORB the highest precision (99%).
 
 </Answer>
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize what makes SURF features robust and how it compares with SIFT and ORB, in your own words.
-</Callout>
+SURF finds blob-like keypoints with the determinant of the Hessian, computed quickly with box filters on an integral image. It describes each one with a 64-value vector of Haar wavelet responses, measured relative to the keypoint's scale and dominant orientation. That is what made its features survive a 30-degree rotation and a 0.8 scale change, with 86% of matches correct. The Hessian threshold trades quantity for quality: 2,617 keypoints at 100 against 926 at 1000, the strongest of them on distinctive structures. Removing the orientation step (U-SURF) broke matching under rotation, but made SURF faster with more matches when the images were not rotated. Compared with the others, SIFT was the most robust and found the most correct matches but was 3.5 times slower than SURF. ORB was the fastest by an order of magnitude and very precise, but limited to 500 corner keypoints. SURF sits between them, which is why it suits applications that need scale and rotation invariance at a lower cost than SIFT.

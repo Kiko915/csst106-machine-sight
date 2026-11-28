@@ -395,3 +395,403 @@ html.lenis body {
     transition: none;
   }
 }
+
+/* ---------- Printable laboratory report (/report) ----------
+   The site's colors are CSS variables, so the report scope swaps them for
+   black on white and every shared component (tables, code, kernels) follows. */
+@page {
+  size: A4;
+  margin: 18mm 17mm 20mm;
+}
+html:has(.report),
+body:has(.report) {
+  background: #e6e6e4;
+  color-scheme: light;
+  cursor: auto;
+}
+.report {
+  --color-bg: #ffffff;
+  --color-bg-raised: #f3f3f2;
+  --color-ink: #262626;
+  --color-ink-strong: #000000;
+  --color-mute: #cfcfcf;
+  --color-mute-2: #5f5f5f;
+  --color-accent: #b8321c;
+  --color-accent-deep: #f4ddd7;
+  --r-sans: var(--font-geist), system-ui, sans-serif;
+  width: 210mm;
+  margin: 24px auto;
+  padding: 18mm 17mm;
+  background: #fff;
+  box-shadow: 0 1px 8px rgb(0 0 0 / 0.15);
+  color: var(--color-ink);
+  font-family: var(--r-sans);
+  font-size: 10pt;
+  line-height: 1.55;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  html:has(.report),
+  body:has(.report) {
+    background: #fff;
+  }
+  .report {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+.report .r-break {
+  break-before: page;
+}
+@media screen {
+  .report .r-break {
+    margin-top: 18mm;
+    padding-top: 18mm;
+    border-top: 1px dashed #bbb;
+  }
+}
+
+/* Cover */
+.report .r-cover {
+  min-height: 255mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+.report .r-cover-school {
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #000;
+}
+.report .r-cover-sub {
+  margin-top: 4pt;
+  font-size: 11pt;
+  color: var(--color-mute-2);
+}
+.report .r-cover-title {
+  margin-top: 10pt;
+  font-size: 34pt;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #000;
+}
+.report .r-cover-labs {
+  margin: 18pt auto 0;
+  display: inline-block;
+  text-align: left;
+  font-size: 10pt;
+  line-height: 1.8;
+  color: var(--color-ink);
+}
+.report .r-cover-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14pt 24pt;
+  max-width: 130mm;
+  margin: 0 auto;
+  text-align: left;
+}
+.report .r-cover-meta dt,
+.report .r-lab-meta dt {
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-mute-2);
+}
+.report .r-cover-meta dd {
+  margin-top: 2pt;
+  font-size: 11pt;
+  font-weight: 600;
+  color: #000;
+}
+.report .r-blank {
+  height: 16pt;
+  border-bottom: 1px solid #000;
+}
+.report .r-cover-foot {
+  font-size: 8.5pt;
+  color: var(--color-mute-2);
+}
+
+/* Headings */
+.report .r-kicker {
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.report .r-title {
+  margin-top: 3pt;
+  font-size: 24pt;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #000;
+}
+.report .r-lab-meta {
+  display: grid;
+  grid-template-columns: 1.2fr 0.5fr 2fr;
+  gap: 10pt;
+  margin-top: 12pt;
+  padding: 8pt 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid var(--color-mute);
+}
+.report .r-lab-meta dd {
+  margin-top: 1pt;
+  font-size: 9.5pt;
+  color: #000;
+}
+.report .r-h2 {
+  margin-top: 18pt;
+  padding-top: 7pt;
+  border-top: 1.5px solid #000;
+  font-family: var(--r-sans);
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #000;
+  break-after: avoid;
+}
+.report .r-h2-plain {
+  margin-top: 0;
+  border-top: 0;
+  font-size: 18pt;
+}
+.report .r-h2[data-h="workbench"],
+.report .r-h2[data-h="workbench"] + p {
+  display: none;
+}
+.report .r-objectives {
+  margin-top: 6pt;
+  padding-left: 1.3em;
+  list-style: decimal;
+}
+.report .r-objectives li + li {
+  margin-top: 3pt;
+}
+
+/* Body text from the lab MDX */
+.report .prose-lab {
+  font-family: var(--r-sans);
+  font-size: 10pt;
+  line-height: 1.55;
+  color: var(--color-ink);
+}
+.report .prose-lab > * + * {
+  margin-top: 0.7em;
+}
+.report .prose-lab > p,
+.report .prose-lab > ul,
+.report .prose-lab > ol,
+.report .prose-lab > h3,
+.report .prose-lab > blockquote,
+.report .prose-lab > pre {
+  max-width: none;
+}
+.report .prose-lab > .r-h2 {
+  margin-top: 18pt;
+}
+.report .prose-lab h3 {
+  margin-top: 1.3em;
+  font-size: 10.5pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+.report .prose-lab ol {
+  list-style: decimal;
+}
+.report .prose-lab table {
+  font-size: 8.5pt;
+  break-inside: avoid;
+}
+.report .prose-lab th {
+  color: #000;
+  border-bottom: 1px solid #000;
+  padding: 3pt 6pt 3pt 0;
+}
+.report .prose-lab td {
+  border-bottom: 0.5px solid #ddd;
+  padding: 3pt 6pt 3pt 0;
+}
+.report .prose-lab pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow: visible;
+  font-size: 8pt;
+  line-height: 1.45;
+  border-left-width: 2px;
+  break-inside: avoid;
+}
+.report .prose-lab code {
+  font-size: 0.86em;
+}
+.report .prose-lab a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Figures */
+.report .r-fig {
+  break-inside: avoid;
+}
+.report .r-fig img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  /* Tall figures shrink to fit instead of leaving half a page empty */
+  max-height: 118mm;
+  border: 0.5px solid #bbb;
+}
+.report .r-grid .r-fig img {
+  max-height: 95mm;
+}
+.report .r-fig-narrow {
+  max-width: 92mm;
+}
+.report .r-fig figcaption {
+  margin-top: 4pt;
+  font-size: 8.5pt;
+  line-height: 1.4;
+  color: var(--color-mute-2);
+}
+.report .r-grid {
+  display: grid;
+  gap: 8pt;
+  align-items: start;
+}
+.report .r-grid-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.report .r-grid-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+/* A wide figure paired with a small square one gets most of the row */
+.report .r-grid-2:has(.r-fig-narrow) {
+  grid-template-columns: 2.2fr 1fr;
+}
+.report .r-grid .r-fig-narrow img {
+  max-height: 60mm;
+}
+
+/* Questions */
+.report .r-qa {
+  margin-top: 12pt;
+}
+.report .r-q {
+  font-weight: 700;
+  color: #000;
+  break-after: avoid;
+}
+.report .r-q-n {
+  color: var(--color-accent);
+}
+.report .r-qa .r-prose {
+  margin-top: 5pt;
+}
+.report .r-note {
+  font-style: italic;
+  color: var(--color-mute-2);
+}
+.report .r-fill {
+  font-weight: 600;
+}
+.report .r-callout {
+  padding: 4pt 0 4pt 10pt;
+  border-left: 2px solid var(--color-mute);
+  break-inside: avoid;
+}
+.report .r-callout-todo {
+  border-left-color: var(--color-accent);
+  background: #fbefec;
+  padding-right: 8pt;
+}
+.report .r-callout-label {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Contents */
+.report .r-toc {
+  margin-top: 14pt;
+  border-top: 1px solid #000;
+}
+.report .r-toc li {
+  display: flex;
+  align-items: baseline;
+  gap: 8pt;
+  padding: 7pt 0;
+  border-bottom: 0.5px solid var(--color-mute);
+}
+.report .r-toc-no {
+  width: 18pt;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.report .r-toc-title {
+  font-size: 11pt;
+  font-weight: 600;
+  color: #000;
+}
+.report .r-toc-topic {
+  margin-left: 8pt;
+  font-size: 9pt;
+  font-weight: 400;
+  color: var(--color-mute-2);
+}
+.report .r-toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted #999;
+  transform: translateY(-3pt);
+}
+.report .r-toc-page {
+  min-width: 16pt;
+  text-align: right;
+  font-weight: 600;
+  color: #000;
+}
+.report .r-about {
+  margin-top: 22pt;
+  font-size: 9.5pt;
+  color: var(--color-mute-2);
+}
+.report .r-about p + p {
+  margin-top: 6pt;
+}
+.report .r-about code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* Program listings */
+.report .r-listing-file {
+  margin-top: 4pt;
+  font-family: var(--font-mono);
+  font-size: 8.5pt;
+  color: var(--color-mute-2);
+}
+.report .r-listing pre {
+  margin-top: 6pt;
+  padding: 8pt 10pt;
+  background: var(--color-bg-raised);
+  border-left: 2px solid var(--color-accent);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 7.3pt;
+  line-height: 1.38;
+  color: #111;
+  font-variant-ligatures: none;
+}

@@ -73,8 +73,39 @@ yolo export model=runs/detect/train/weights/best.pt format=onnx
 
 ## Results and Discussion
 
+### Part 1: pre-trained YOLOv11n
+
+The workbench runs the official YOLOv11n weights (COCO, 80 classes), exported to ONNX, in the browser with ONNX Runtime Web on WebGPU. It uses Ultralytics' default `predict()` settings: confidence 0.25 and NMS IoU 0.7. To check the browser pipeline (letterbox, decoding the [1, 84, 8400] output and NMS), the same image was run through the same ONNX file with Ultralytics' own `non_max_suppression` in Python. Both gave the same seven detections with the same confidences (bus 0.84, car 0.72, motorcycle 0.71, and so on).
+
+<Figure src="/results/lab06/street-detections.jpg" caption="Figure 1. YOLOv11n on Street, Quezon City: 7 detections (2 truck, 2 person, 1 bus, 1 car, 1 motorcycle)." />
+
+| Sample | Detections | Objects found | Inference |
+| --- | --- | --- | --- |
+| Street, Quezon City | 7 | 2 truck, 2 person, 1 bus, 1 car, 1 motorcycle | 3,735 ms (first run, includes WebGPU setup) |
+| Pedestrians | 10 | 5 car, 3 person, 2 motorcycle | 241 ms |
+| Crosswalk | 1 | 1 truck | 216 ms |
+| Night traffic | 15 | 13 car, 1 truck, 1 bus | 198 ms |
+
+After the first run, which compiles the WebGPU shaders, inference took about **200 to 240 ms per image** in the browser, around 4 to 5 frames per second, fast enough for live webcam detection in the workbench.
+
+<FigureGrid>
+<Figure src="/results/lab06/night-detections.jpg" caption="Figure 2. Night traffic: 13 cars, a pickup labelled truck and a van labelled bus." />
+<Figure src="/results/lab06/pedestrians-detections.jpg" caption="Figure 3. Pedestrians: people, cars and two parked scooters." />
+</FigureGrid>
+
+**What worked.** Cars, people and motorcycles, all common COCO classes, were found reliably, even at night and against the light. The cars in the night scene scored 0.56 to 0.74 when close, and the people in the backlit pedestrian scene were found though they are small and dark.
+
+**Where it struggled:**
+
+- **Classes it was never trained on.** COCO has no jeepney class, so both jeepneys were labelled **truck** (0.85 and 0.71), the closest class it knows. The yellow truck behind them became a **bus** (0.69). The detector can only answer with the 80 classes it learned, which is exactly why Part 2 trains a custom model on new classes.
+- **Small and distant objects.** Far-away cars in the night scene scored only 0.28 to 0.32, just above the threshold, and the motorcycle riders on the left of that scene were missed entirely. At 640 x 640 input a distant vehicle covers only a few cells of the stride-8 grid.
+- **Partly hidden objects.** The car behind the jeepney scored only 0.55, and the people on the sidewalk 0.31, because most of them is hidden.
+- **Duplicate boxes.** In the pedestrian scene one car received two overlapping boxes (0.74 and 0.26). Their IoU stayed below the 0.7 NMS threshold, so both were kept. A lower IoU threshold such as 0.45 would merge them.
+
+### Parts 2 to 4: custom dataset, training and evaluation
+
 <Callout kind="todo">
-Add the real-time detection results, sample annotations from your dataset, the training curves and validation metrics, and detections from your trained model on new images.
+These parts need your own annotated images, so they are not filled in here. Add: two or three sample images with their boxes from your dataset and a note on the classes and image counts; the training curves (`results.png`) and the validation metrics (precision, recall, mAP50, mAP50-95) from `python/lab06_yolo.py train`; and detections from your trained model on new images. To show the trained model on this site, export it with `python python/lab06_yolo.py export best.pt`, then load the .onnx file in the workbench with the model set to Custom.
 </Callout>
 
 ## Questions
@@ -103,6 +134,8 @@ Detection is harder than classification: the model must localize objects of diff
 
 ## Conclusion
 
+YOLOv11 is a one-stage detector. One pass of the network predicts a box and 80 class scores at each of 8,400 grid positions, then a confidence threshold and non-maximum suppression reduce them to the final detections. That single pass is what makes it fast. The nano model ran in the browser at about 200 ms per image, and the browser results matched Ultralytics' own output exactly. The pre-trained model found the common classes, cars, people and motorcycles, reliably even at night. Its limits were just as clear. It labelled jeepneys as trucks because COCO has no jeepney class, missed small distant riders, scored partly hidden objects low, and occasionally kept duplicate boxes at the default IoU of 0.7. Object detection goes beyond classification by saying where each object is and counting every instance, but a detector only knows the classes it was trained on. Recognizing local objects such as jeepneys requires training on a custom annotated dataset, the purpose of Parts 2 to 4.
+
 <Callout kind="todo">
-Summarize how a one-stage detector works, what training on your own data involved, and where the model struggled, in your own words.
+After training your custom model, add one or two sentences on what training involved and how well it detected your classes.
 </Callout>

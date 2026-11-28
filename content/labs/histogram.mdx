@@ -75,9 +75,32 @@ clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
 
 ## Results and Discussion
 
-<Callout kind="todo">
-Add the original, equalized and CLAHE images with their histograms, and your observations on detail, contrast, noise and artifacts.
-</Callout>
+The test image is the *Night traffic* sample (960 x 640), a dark scene that suits equalization. Most of its pixels are crowded near black, with a few very bright headlights and street lamps. The results come from the workbench and are reproduced by `python/lab03_histogram.py`, which gives the same statistics to within 0.5 of a gray level.
+
+<Figure src="/results/lab03/original-equalized-clahe.jpg" caption="Figure 1. The original, globally equalized and CLAHE images (clip limit 2, 8 x 8 tiles), each with its histogram and cumulative distribution (red)." />
+
+| Image | Mean | Std. deviation | Range |
+| --- | --- | --- | --- |
+| Original | 54.7 | 48.6 | 0 to 255 |
+| Global equalization | 129.0 | 72.5 | 0 to 255 |
+| CLAHE (clip 2, 8 x 8) | 77.0 | 59.2 | 0 to 255 |
+| CLAHE (clip 4, 8 x 8) | 90.3 | 63.7 | 0 to 255 |
+| Contrast stretch (2nd to 98th percentile) | 65.5 | 61.7 | 0 to 255 |
+
+**Original.** The histogram has a tall spike near level 10 (the night sky and unlit areas) and a long, thin tail toward the bright lights. Its cumulative curve rises steeply in the first 20 levels: half of the pixels are darker than about 45. The detail in the buildings, the road surface and the roadside is in the data but packed into a few dark levels.
+
+**Global equalization** moved the mean from 54.7 to 129.0 and raised the standard deviation from 48.6 to 72.5. The cumulative curve became an almost straight diagonal, the definition of a flat histogram. The histogram itself is a comb of spaced-out bars, because the many pixels in each dark level were mapped to a few widely separated output levels. The buildings, the median strip and the road texture became clearly visible. The cost shows in the sky: it turned a noisy mid-gray, because sensor noise in the dark areas was stretched along with the detail, and the areas around the headlights bloomed.
+
+**CLAHE** gave a more moderate result, with a mean of 77.0. Each 8 x 8 tile was equalized on its own, so the dark roadside and buildings were brightened locally while the sky stayed dark and the headlights stayed controlled. The clip limit of 2 prevented the noise amplification seen with global equalization. Raising the clip limit to 4 moved the result toward global equalization (mean 90.3), with more local contrast but also more visible grain.
+
+<FigureGrid>
+<Figure src="/results/lab03/contrast-stretching.jpg" caption="Figure 2. Linear contrast stretching between the 2nd and 98th percentiles (levels 5 and 196 mapped to 0 and 255)." />
+<Figure src="/results/lab03/color-equalization.jpg" caption="Figure 3. The color image equalized on the luminance channel (Y of YUV) only, so the hues are kept." />
+</FigureGrid>
+
+**Contrast stretching** is a straight-line remapping. With no clipping (0%) it changed nothing, because the image already used the full range from 0 to 255: a single bright headlight pixel is enough to block a min-max stretch. Clipping the darkest and brightest 2% mapped levels 5 to 196 onto 0 to 255. That brightened the scene evenly (mean 65.5) and kept the shape of the histogram, but it saturated the 2% brightest pixels, visible as the spike at 255.
+
+**Color equalization.** Equalizing only the Y (luminance) channel of YUV brightened the scene while keeping the colors of the traffic lights, the tail lights and the green median. Equalizing the B, G and R channels separately would have shifted the hues, because each channel would be stretched by a different amount.
 
 ## Questions
 
@@ -136,6 +159,4 @@ Finally, each pixel's new value is computed by **bilinear interpolation** betwee
 
 ## Conclusion
 
-<Callout kind="todo">
-Summarize when to use contrast stretching, global equalization or CLAHE, in your own words.
-</Callout>
+Histogram equalization improves contrast by mapping each gray level through the image's cumulative distribution, so crowded levels are spread apart. On the dark night-traffic image, global equalization revealed the most hidden detail (mean 54.7 to 129.0) but also amplified sensor noise in the sky and made the lights bloom, because one mapping was applied to the whole image. CLAHE equalized small tiles separately and clipped their histograms, which brightened the dark regions while keeping noise and highlights under control. That makes it the better general choice for unevenly lit scenes, medical images and preprocessing. Linear contrast stretching is the simplest and safest method, preserving the shape of the histogram, but it only helps when the image does not already use the full range. Here it needed percentile clipping to have any effect. For color images, equalizing only the luminance channel improves brightness without distorting the colors.

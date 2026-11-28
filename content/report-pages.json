@@ -1,0 +1,9 @@
+{
+  "images": 3,
+  "edge-detection": 8,
+  "histogram": 15,
+  "surf-feature-detection": 22,
+  "pca": 28,
+  "yolov11-object-detection": 39,
+  "segmentation": 44
+}

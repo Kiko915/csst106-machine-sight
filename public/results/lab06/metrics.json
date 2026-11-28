@@ -1,0 +1,53 @@
+{
+  "model": "YOLOv11n COCO, conf 0.25, IoU 0.7",
+  "runs": {
+    "street": {
+      "Resolution": "960×720",
+      "Process": "8162.9 ms",
+      "Model": "YOLOv11n, COCO (80 classes)",
+      "Provider": "WebGPU",
+      "Detections": "7",
+      "Objects": "2 truck, 2 person, 1 bus, 1 car, 1 motorcycle",
+      "Candidates before NMS": "58",
+      "Preprocess": "389 ms",
+      "Inference": "3735 ms",
+      "Postprocess": "21.5 ms"
+    },
+    "pedestrians": {
+      "Resolution": "960×723",
+      "Process": "410.7 ms",
+      "Model": "YOLOv11n, COCO (80 classes)",
+      "Provider": "WebGPU",
+      "Detections": "10",
+      "Objects": "5 car, 3 person, 2 motorcycle",
+      "Candidates before NMS": "67",
+      "Preprocess": "39 ms",
+      "Inference": "241 ms",
+      "Postprocess": "35.2 ms"
+    },
+    "crosswalk": {
+      "Resolution": "960×720",
+      "Process": "365.7 ms",
+      "Model": "YOLOv11n, COCO (80 classes)",
+      "Provider": "WebGPU",
+      "Detections": "1",
+      "Objects": "1 truck",
+      "Candidates before NMS": "10",
+      "Preprocess": "82 ms",
+      "Inference": "216 ms",
+      "Postprocess": "7.2 ms"
+    },
+    "night": {
+      "Resolution": "960×640",
+      "Process": "338.1 ms",
+      "Model": "YOLOv11n, COCO (80 classes)",
+      "Provider": "WebGPU",
+      "Detections": "15",
+      "Objects": "13 car, 1 truck, 1 bus",
+      "Candidates before NMS": "89",
+      "Preprocess": "63 ms",
+      "Inference": "198 ms",
+      "Postprocess": "16.2 ms"
+    }
+  }
+}

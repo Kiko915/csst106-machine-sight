@@ -1,0 +1,46 @@
+{
+  "runs": {
+    "street": {
+      "Resolution": "960×720",
+      "Process": "6655.9 ms",
+      "Otsu threshold": "104",
+      "Otsu foreground": "44.2%",
+      "Region size": "3334 px (0.5%)",
+      "Watershed regions": "102",
+      "Closed contours": "10"
+    },
+    "coins": {
+      "Resolution": "640×488",
+      "Process": "3231.9 ms",
+      "Otsu threshold": "112",
+      "Otsu foreground": "23.4%",
+      "Region size": "175152 px (56.1%)",
+      "Watershed regions": "37",
+      "Closed contours": "15"
+    },
+    "pedestrians": {
+      "Resolution": "960×723",
+      "Process": "13126.3 ms",
+      "Otsu threshold": "134",
+      "Otsu foreground": "77.5%",
+      "Region size": "16109 px (2.3%)",
+      "Watershed regions": "33",
+      "Closed contours": "9",
+      "Semantic classes": "motorbike 1.1%, car 0.9%, person 0.5%",
+      "DeepLab input": "690 x 520",
+      "DeepLab inference": "3989 ms (WebGPU)"
+    },
+    "streetSemantic": {
+      "Resolution": "960×720",
+      "Process": "7586.4 ms",
+      "Otsu threshold": "104",
+      "Otsu foreground": "44.2%",
+      "Region size": "3334 px (0.5%)",
+      "Watershed regions": "102",
+      "Closed contours": "10",
+      "Semantic classes": "bus 9.6%",
+      "DeepLab input": "693 x 520",
+      "DeepLab inference": "778 ms (WebGPU)"
+    }
+  }
+}
