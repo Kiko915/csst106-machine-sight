@@ -10,7 +10,7 @@ import type { PartId } from "./layout";
  * is computed once.
  */
 
-const merge = (geos: THREE.BufferGeometry[]) => {
+export const merge = (geos: THREE.BufferGeometry[]) => {
   const flat = geos.map((g) => {
     const n = g.index ? g.toNonIndexed() : g;
     n.deleteAttribute("uv");
@@ -46,7 +46,7 @@ function tube(rOut: number, rIn: number, len: number, chamfer = 0.04) {
 }
 
 /** Knurled grip ring: a toothed outline extruded along Z. */
-function knurled(rOut: number, rIn: number, len: number, teeth: number) {
+export function knurled(rOut: number, rIn: number, len: number, teeth: number) {
   const shape = new THREE.Shape();
   const n = teeth * 2;
   for (let k = 0; k <= n; k++) {
@@ -71,7 +71,7 @@ function thumbScrew(radius: number, z: number) {
 }
 
 /** Lens element with spherical surfaces, centered on z = 0. */
-function lens(r: number, t: number, rFront: number, rBack: number, steps = 5) {
+export function lens(r: number, t: number, rFront: number, rBack: number, steps = 5) {
   const pts: [number, number][] = [];
   const sag = (R: number, rho: number) => (R === Infinity ? 0 : Math.sign(R) * (Math.abs(R) - Math.sqrt(R * R - rho * rho)));
   for (let i = 0; i <= steps; i++) {

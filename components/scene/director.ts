@@ -197,7 +197,7 @@ function directLab(time: number, wide: boolean) {
 
 function directPage(time: number, wide: boolean) {
   const c = ctl.cam;
-  target.camOpacity = 0.5;
+  target.camOpacity = story.footerVisible ? 0 : 0.5;
   target.fieldOpacity = 0;
   c.rotX = 0.3;
   c.rotY = -0.6 + time * 0.12;

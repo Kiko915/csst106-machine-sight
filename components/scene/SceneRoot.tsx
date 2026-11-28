@@ -11,14 +11,14 @@ import { PixelField } from "./field/PixelField";
 /**
  * Rendering runs on demand: the GSAP ticker requests a frame whenever any 3D
  * content can be on screen, and stops once a lab page has scrolled past its
- * hero, so the workbench gets the GPU to itself.
+ * hero or the footer pile is showing, so those get the GPU to themselves.
  */
 function FrameDriver() {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     const tick = () => {
-      const idle =
-        story.mode === "lab" && story.labHeroOut >= 0.99 && ctl.field.opacity < 0.01 && ctl.cam.opacity < 0.01;
+      const hidden = ctl.field.opacity < 0.01 && ctl.cam.opacity < 0.01;
+      const idle = hidden && ((story.mode === "lab" && story.labHeroOut >= 0.99) || story.footerVisible);
       if (!idle) invalidate();
     };
     gsap.ticker.add(tick);

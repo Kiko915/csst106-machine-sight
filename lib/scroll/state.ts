@@ -27,6 +27,8 @@ export const story = {
   labIndex: 0,
   /** 0 while the lab hero fills the viewport, 1 once it has scrolled away */
   labHeroOut: 0,
+  /** The footer physics pile is on screen; the main scene steps aside */
+  footerVisible: false,
 };
 
 export type ShutterPhase = "idle" | "closing" | "closed" | "opening";
