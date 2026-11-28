@@ -85,6 +85,27 @@ export function LabsMenu() {
       style={{ zIndex: "var(--z-menu)", clipPath: "inset(100% 0% 0% 0%)" }}
       data-lenis-prevent
     >
+      {/* The HUD's Labs button sits under this overlay, so the dialog carries
+          its own close control in the same spot. */}
+      <div className="absolute right-0 top-0 z-10" style={{ padding: "var(--frame)" }}>
+        <div className="p-[calc(var(--s)*16)] md:p-4">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close the labs menu"
+            className="detect t-label flex cursor-pointer items-center gap-2 py-2 pl-3 !text-ink-strong md:py-0"
+          >
+            <span className="detect-box" aria-hidden>
+              <i />
+              <i />
+              <i />
+              <i />
+              <span className="detect-tag">close 0.99</span>
+            </span>
+            Close <span className="text-[16px] leading-none text-accent">×</span>
+          </button>
+        </div>
+      </div>
       <div className="frame-x flex min-h-0 flex-1 flex-col justify-center overflow-y-auto py-24">
         <nav aria-label="Labs" className="mx-auto w-full max-w-[1200px]">
           <ul>

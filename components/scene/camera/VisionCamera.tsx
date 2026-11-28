@@ -176,12 +176,21 @@ function Part({
     [geometry, edges, fill, line, extraMat, extraLines],
   );
 
+  // Mouse: hover shows the callout. Touch has no hover, so a tap toggles it
+  // instead (and a tap on empty space clears it, see SceneRoot).
+  const isMouse = (e: ThreeEvent<PointerEvent | MouseEvent>) =>
+    ((e.nativeEvent as PointerEvent).pointerType ?? "mouse") === "mouse";
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
-    if (ctl.cam.hoverable) setHovered(info.id);
+    if (isMouse(e) && ctl.cam.hoverable) setHovered(info.id);
   };
-  const onOut = () => {
-    if (useUI.getState().hoveredPart === info.id) setHovered(null);
+  const onOut = (e: ThreeEvent<PointerEvent>) => {
+    if (isMouse(e) && useUI.getState().hoveredPart === info.id) setHovered(null);
+  };
+  const onTap = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    if (isMouse(e) || !ctl.cam.hoverable) return;
+    setHovered(useUI.getState().hoveredPart === info.id ? null : info.id);
   };
 
   if (info.id === "iris") {
@@ -196,7 +205,7 @@ function Part({
               }}
             >
               <group position={[-IRIS_PIVOT[0], -IRIS_PIVOT[1], 0]}>
-                <mesh geometry={geometry} material={fill} onPointerOver={onOver} onPointerOut={onOut} />
+                <mesh geometry={geometry} material={fill} onPointerOver={onOver} onPointerOut={onOut} onClick={onTap} />
                 <lineSegments geometry={edges} material={line} />
               </group>
             </group>
@@ -208,7 +217,7 @@ function Part({
 
   return (
     <group ref={group} position-z={info.z0}>
-      <mesh geometry={geometry} material={extraMat ?? fill} onPointerOver={onOver} onPointerOut={onOut} />
+      <mesh geometry={geometry} material={extraMat ?? fill} onPointerOver={onOver} onPointerOut={onOut} onClick={onTap} />
       <lineSegments geometry={edges} material={line} />
       {extraLines ? <lineSegments geometry={extraLines} material={line} /> : null}
     </group>

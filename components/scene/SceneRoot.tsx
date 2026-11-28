@@ -50,6 +50,10 @@ export default function SceneRoot() {
         setSceneReady();
         if (process.env.NODE_ENV !== "production") (window as unknown as { __r3f: unknown }).__r3f = state;
       }}
+      onPointerMissed={(e) => {
+        // A tap on empty space dismisses a part callout opened by tapping
+        if ((e as PointerEvent).pointerType !== "mouse") useUI.getState().setHoveredPart(null);
+      }}
       fallback={null}
     >
       <FrameDriver />
