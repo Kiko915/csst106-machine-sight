@@ -49,20 +49,21 @@ export default function Home() {
       <section id="anatomy" className="relative" style={{ height: `${vh("anatomy")}vh` }}>
         <div className="frame-x sticky top-0 h-[100dvh]">
           <div className="design-grid h-full">
-            <div data-reveal="0.04,0.36" className="col-span-12 row-start-1 self-start pt-[22vh] md:col-span-4 md:col-start-1 xl:col-span-3">
+            <div data-reveal="0.04,0.36" className="max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 col-span-12 col-start-1 row-start-1 mt-[22vh] self-start md:col-span-4 md:col-start-1 xl:col-span-3">
               <p className="t-label">Anatomy of an eye</p>
               <p className="t-body mt-3">
                 Before any algorithm runs, light has to become numbers. A machine vision camera does it in a few centimetres: glass bends the light, an iris meters it, filters shape its spectrum and a silicon sensor counts it.
               </p>
             </div>
-            <div data-reveal="0.4,0.66" className="col-span-12 row-start-1 self-end pb-[16vh] md:col-span-4 md:col-start-9 xl:col-span-3 xl:col-start-10">
+            <div data-reveal="0.4,0.66" className="max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 col-span-12 col-start-1 row-start-1 mb-[16vh] self-end md:col-span-4 md:col-start-9 xl:col-span-3 xl:col-start-10">
               <p className="t-body">
                 Each part sets a limit the software inherits. Focus decides what can be sharp, the aperture trades light for depth, and the Bayer filter means every color pixel is partly an estimate.
               </p>
             </div>
-            <div data-reveal="0.62,0.99" className="col-span-12 row-start-1 self-end pb-[16vh] md:col-span-3">
+            <div data-reveal="0.62,0.99" className="col-span-12 col-start-1 row-start-1 mb-[16vh] self-end md:col-span-3">
               <p className="t-body flex items-center gap-3 !text-mute-2">
-                Hover a component
+                <span className="pointer-coarse:hidden">Hover a component</span>
+                <span className="hidden pointer-coarse:inline">Tap a component</span>
                 <span className="inline-block h-px w-16 border-t border-dashed border-mute-2" aria-hidden />
               </p>
             </div>
@@ -74,13 +75,13 @@ export default function Home() {
       <section id="photons" className="relative" style={{ height: `${vh("photons")}vh` }}>
         <div className="frame-x sticky top-0 h-[100dvh]">
           <div className="design-grid h-full">
-            <div data-reveal="0.18,0.5" className="col-span-12 row-start-1 self-start pt-[20vh] md:col-span-4 xl:col-span-3">
+            <div data-reveal="0.18,0.5" className="max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 col-span-12 col-start-1 row-start-1 mt-[20vh] self-start md:col-span-4 xl:col-span-3">
               <p className="t-label">Photons to pixels</p>
               <p className="t-body mt-3">
                 Each photosite counts the light that reached it during the exposure. Behind its color filter it records only one channel: red, green or blue.
               </p>
             </div>
-            <div data-reveal="0.55,0.97" className="col-span-12 row-start-1 self-end pb-[16vh] md:col-span-4 md:col-start-9 xl:col-span-3 xl:col-start-10">
+            <div data-reveal="0.55,0.97" className="max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 col-span-12 col-start-1 row-start-1 mb-[16vh] self-end md:col-span-4 md:col-start-9 xl:col-span-3 xl:col-start-10">
               <p className="t-body">
                 Demosaicing estimates the two missing channels from the neighbours. The result is where every lab begins: a width × height × 3 array of numbers from 0 to 255.
               </p>
@@ -98,7 +99,7 @@ export default function Home() {
               <div className="design-grid h-full">
                 <div
                   data-reveal="0.4,0.98"
-                  className={`col-span-12 row-start-1 max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 md:col-span-4 xl:col-span-3 ${
+                  className={`col-span-12 col-start-1 row-start-1 max-md:-mx-3 max-md:bg-bg/80 max-md:p-3 md:col-span-4 xl:col-span-3 ${
                     left ? "mb-[17vh] self-end md:col-start-1" : "mt-[20vh] self-start md:col-start-9 xl:col-start-10"
                   }`}
                 >

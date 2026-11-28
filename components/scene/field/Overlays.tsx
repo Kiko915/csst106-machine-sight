@@ -140,7 +140,9 @@ function KernelProbe({ data }: { data: FieldData }) {
           k++;
         }
       spans[9].textContent = (Math.hypot(gx, gy) * 255).toFixed(0).padStart(3, "0");
-      placeLabel(el, group.current, corner(x + 3, y - 1), camera, size, o, [12, -100]);
+      // Keep the readout on screen: flip it to the left side near the right edge
+      const flip = x > w * 0.55;
+      placeLabel(el, group.current, corner(flip ? x - 2 : x + 3, y - 1), camera, size, o, flip ? [-112, -100] : [12, -100]);
     }
   });
 
@@ -370,7 +372,7 @@ function SegmentLabel() {
   const { camera, size } = useThree();
   const labels = useDomLabels([{ html: "k-means, k = 5", className: "text-accent" }]);
   useFrame(() => {
-    if (group.current) placeLabel(labels.current[0], group.current, [FIELD_W * 0.36, -FIELD_H * 0.46, 0], camera, size, vis(7));
+    if (group.current) placeLabel(labels.current[0], group.current, [-FIELD_W * 0.42, -FIELD_H * 0.5, 0], camera, size, vis(7));
   });
   return <group ref={group} />;
 }

@@ -40,7 +40,8 @@ export function SiteFooter() {
               Source on GitHub
             </a>
             <p className="t-meta mt-4 max-w-[30ch] !text-mute-2 md:text-right">
-              Click to drop another object. Move the pointer through the pile to push it.
+              <span className="pointer-coarse:hidden">Click to drop another object. Move the pointer through the pile to push it.</span>
+              <span className="hidden pointer-coarse:inline">Tap to drop another object.</span>
             </p>
           </div>
         </div>

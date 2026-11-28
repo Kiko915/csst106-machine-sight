@@ -165,7 +165,7 @@ function World({ active, reduced, compact, pointer, queue }: Omit<Props, "visibl
   const viewport = useThree((s) => s.viewport);
   const w = viewport.width;
   const h = viewport.height;
-  const floorY = -h / 2 + FLOOR_LIFT;
+  const floorY = -h / 2 + FLOOR_LIFT * (compact ? 1.8 : 1);
   const materials = useMaterials();
   const defs = useMemo(() => getDropDefs(), []);
   const initial = compact ? 20 : 44;
@@ -238,7 +238,7 @@ export default function DropScene(props: Props) {
       flat
       dpr={[1, 1.5]}
       frameloop={props.visible ? "always" : "never"}
-      camera={{ position: [0, 1.4, 13], fov: 28, near: 0.1, far: 60 }}
+      camera={{ position: props.compact ? [0, 2.2, 21] : [0, 1.4, 13], fov: 28, near: 0.1, far: 80 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ camera }) => camera.lookAt(0, 0, 0)}
     >

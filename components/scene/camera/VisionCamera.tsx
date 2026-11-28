@@ -32,6 +32,7 @@ const ACCENT = new THREE.Color(COLORS.accent);
 const IRIS_BLADES = 7;
 
 export function VisionCamera() {
+  const roll = useRef<THREE.Group>(null);
   const outer = useRef<THREE.Group>(null);
   const inner = useRef<THREE.Group>(null);
   const runtimes = useRef<Partial<Record<PartId, PartRuntime>>>({});
@@ -46,16 +47,18 @@ export function VisionCamera() {
 
   useFrame(() => {
     const c = ctl.cam;
+    const r = roll.current;
     const o = outer.current;
     const i = inner.current;
-    if (!o || !i) return;
+    if (!r || !o || !i) return;
 
-    o.visible = c.opacity > 0.01;
-    if (!o.visible) {
+    r.visible = c.opacity > 0.01;
+    if (!r.visible) {
       calloutAnchor.visible = false;
       return;
     }
-    o.position.set(c.posX, c.posY, 0);
+    r.position.set(c.posX, c.posY, 0);
+    r.rotation.set(0, 0, c.rotZ);
     o.rotation.set(c.rotX, c.rotY, 0, "XYZ");
     o.scale.setScalar(c.scale);
     i.position.set(0, 0, -c.focusZ);
@@ -109,11 +112,13 @@ export function VisionCamera() {
   };
 
   return (
-    <group ref={outer}>
-      <group ref={inner}>
-        {PARTS.map((info) => (
-          <Part key={info.id} info={info} register={register} blades={blades} />
-        ))}
+    <group ref={roll}>
+      <group ref={outer}>
+        <group ref={inner}>
+          {PARTS.map((info) => (
+            <Part key={info.id} info={info} register={register} blades={blades} />
+          ))}
+        </group>
       </group>
     </group>
   );

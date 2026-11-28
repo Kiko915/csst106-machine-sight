@@ -19,6 +19,8 @@ export const ctl = {
     opacity: 0,
     rotX: 0.32,
     rotY: -0.7,
+    /** Screen-space roll; portrait screens stand the exploded view upright */
+    rotZ: 0,
     scale: 0.95,
     posX: 0,
     posY: -0.3,
@@ -50,6 +52,8 @@ export const ctl = {
 
 /** Largest field scale that fits the viewport width */
 let fit = 1;
+/** Phone-like portrait viewport */
+let portrait = false;
 
 const target = {
   camOpacity: 0,
@@ -70,6 +74,7 @@ export function direct(clock: number, dt: number, aspect: number) {
   ctl.time = ctl.reduced ? 0 : clock;
   const time = ctl.time;
   fit = Math.min(1, (VISIBLE_H * aspect * 0.94) / FIELD_WIDTH);
+  portrait = aspect < 0.85;
 
   if (story.mode === "home") {
     story.value = ctl.reduced ? story.target : damp(story.value, story.target, 5, dt);
@@ -111,9 +116,14 @@ function directHome(s: number, time: number, wide: boolean) {
 
   c.rotY = lerp(rotY, 0, into);
   c.rotX = lerp(rotX, 0, into);
-  const baseScale = lerp(wide ? 0.66 : 0.5, wide ? 0.4 : 0.26, turn);
+  // On portrait screens the exploded view runs top to bottom, lens first,
+  // which uses the tall viewport instead of shrinking a row to fit its width
+  c.rotZ = portrait ? -Math.PI / 2 * turn * (1 - into) : 0;
+  const heroScale = wide ? 0.66 : portrait ? Math.min(0.5, fit * 0.86) : 0.5;
+  const explodedScale = wide ? 0.4 : portrait ? (VISIBLE_H * 0.7) / 18.5 : 0.26;
+  const baseScale = lerp(heroScale, explodedScale, turn);
   c.scale = into > 0 ? elerp(baseScale, 6 * fit, into) : baseScale;
-  c.posY = lerp(lerp(wide ? -0.55 : -0.2, -0.05, turn), 0, into);
+  c.posY = lerp(lerp(wide ? -0.55 : -0.2, portrait ? 0.62 : -0.05, turn), 0, into);
   target.camPosX = 0;
   c.focusZ = lerp(lerp(0.55, 0.6, turn), CFA_Z1, into);
   c.explode = smootherRange(a, 0.16, 0.6);
@@ -123,7 +133,7 @@ function directHome(s: number, time: number, wide: boolean) {
   target.camOpacity = 1 - smootherRange(b, 0.32, 0.44);
 
   // Pixel Field
-  target.fieldOpacity = smootherRange(b, 0.34, 0.46) * (1 - smootherRange(s, CH.index + 0.05, CH.index + 0.4));
+  target.fieldOpacity = smootherRange(b, 0.34, 0.46) * (1 - smootherRange(s, CH.index, CH.index + 0.16));
   f.demosaic = smootherRange(b, 0.52, 0.82);
   // The field starts exactly where the zoomed sensor was, then settles to a
   // smaller size and slides away from whichever side the chapter text is on.
@@ -131,8 +141,11 @@ function directHome(s: number, time: number, wide: boolean) {
   const labChapter = Math.floor(s - CH.firstLab);
   const textLeft = labChapter % 2 === 0;
   target.fieldScale = settled && wide ? Math.min(fit, 0.76) : fit;
-  target.fieldPosX = wide && s >= CH.firstLab && s < CH.index ? (textLeft ? 1.05 : -1.05) : 0;
-  target.fieldPosY = 0;
+  const inLabs = s >= CH.firstLab && s < CH.index;
+  target.fieldPosX = wide && inLabs ? (textLeft ? 1.05 : -1.05) : 0;
+  // Portrait: chapter text sits at the bottom or the top, so the field moves
+  // to the other half of the screen
+  target.fieldPosY = portrait && inLabs ? (textLeft ? 1.0 : -1.15) : 0;
 
   const w = ctl.ov.w;
   w.fill(0);
@@ -168,6 +181,9 @@ function directHome(s: number, time: number, wide: boolean) {
     ctl.ov.local = 1;
   }
   f.flatten = ctl.field.to === 5 ? smootherRange(ctl.ov.local, 0.4, 0.58) : 0;
+  // The two-view matching chapter is wider than the image; shrink it to fit
+  // narrow screens
+  if (portrait && f.to === 4) target.fieldScale *= 0.8;
 }
 
 function directLab(time: number, wide: boolean) {
@@ -190,8 +206,8 @@ function directLab(time: number, wide: boolean) {
 
   target.fieldOpacity = 1 - smootherRange(story.labHeroOut, 0.15, 0.8);
   target.fieldPosX = wide ? 2.45 : 0;
-  target.fieldPosY = wide ? -0.2 : 1.1;
-  target.fieldScale = wide ? 0.6 : 0.4;
+  target.fieldPosY = wide ? -0.2 : -0.55;
+  target.fieldScale = wide ? 0.6 : Math.min(0.45, fit * 0.85);
   void time;
 }
 
@@ -201,6 +217,7 @@ function directPage(time: number, wide: boolean) {
   target.fieldOpacity = 0;
   c.rotX = 0.3;
   c.rotY = -0.6 + time * 0.12;
+  c.rotZ = 0;
   c.scale = wide ? 0.5 : 0.32;
   c.posY = wide ? -0.4 : 1.4;
   target.camPosX = wide ? 3.1 : 0;
