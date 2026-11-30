@@ -55,3 +55,21 @@ AGENTS.md
 
 # Generated printable report (python/tools/print_report.py)
 /report/
+
+# Lab 6 jeepney dataset: the photos are rebuilt from Wikimedia Commons with
+# python/tools/fetch_jeepney_images.py and jeepney_dataset.py build; labels,
+# sources (credits), review decisions and the split are committed
+/python/datasets/jeepney/raw/
+/python/datasets/jeepney/images/
+/python/datasets/jeepney/candidates.json
+/python/datasets/jeepney/labels/**/*.cache
+/python/datasets/jeepney/labels/*.cache
+
+# Ultralytics training runs (weights and plots); the figures used in the
+# report are copied to public/results/lab06 and the model to public/models
+/python/runs/
+
+__pycache__/
+
+# Upload bundle for the Colab notebook (rebuilt from the dataset)
+/python/colab/

@@ -29,7 +29,7 @@ The **LABS** button in the top right corner opens the full index from any page.
 | 03 Histogram | Histograms with CDF, global equalization, CLAHE, contrast stretching, luminance equalization | TypeScript |
 | 04 SURF | SURF and U-SURF (Fast-Hessian, 64-D descriptor) and SIFT written from the papers; ORB; matching against a rotated, scaled copy checked against the known transform | TypeScript, OpenCV.js |
 | 05 PCA | LFW faces, PCA (Gram matrix and Lanczos), whitening, RBF SVM (SMO, one-vs-one, balanced weights), Eigenfaces, classification report | TypeScript |
-| 06 YOLOv11 | YOLOv11n (COCO) letterbox, inference, decoding and NMS; load your own trained ONNX model | ONNX Runtime Web (WebGPU or WebAssembly) |
+| 06 YOLOv11 | YOLOv11n (COCO) letterbox, inference, decoding and NMS; the YOLOv11n jeepney model trained on the custom dataset; load your own trained ONNX model | ONNX Runtime Web (WebGPU or WebAssembly) |
 | 07 Segmentation | Otsu, adaptive thresholding, region growing, marker-based watershed, Canny contours, DeepLabV3 semantic segmentation | TypeScript, OpenCV.js, ONNX Runtime Web |
 
 Each result was checked against a Python reference: the same pixel values in Lab 1, the same Canny and histogram statistics in Labs 2 and 3, OpenCV's SIFT keypoint count in Lab 4, scikit-learn's 85.3% accuracy in Lab 5, Ultralytics' detections in Lab 6 and torchvision's DeepLabV3 output in Lab 7. The figures in each lab's Results section were captured from the workbench and are in `public/results/`.
@@ -70,10 +70,10 @@ lib/labs/modules/        workbench module definitions (parameters)
 lib/labs/processors/     image processing functions, run in the worker
 lib/workers/             the computer vision Web Worker and its loader table
 lib/cv/                  image operations, drawing, SURF, SIFT, PCA, SVM, OpenCV.js and ONNX loaders
-public/models/           YOLOv11n and DeepLabV3 in ONNX format
+public/models/           YOLOv11n, the YOLOv11n jeepney model and DeepLabV3 in ONNX format
 public/data/lfw/         the LFW faces used by Lab 5
 public/results/          figures captured from the workbench for the lab reports
-python/                  Python lab programs, their outputs and the model export tools
+python/                  Python lab programs, their outputs, the Lab 6 jeepney dataset and the tools
 components/scene/        WebGL: the procedural camera, the Pixel Field, overlays
 components/home/         home page chapters and scroll wiring
 components/lab/          lab page template and the workbench
@@ -123,11 +123,15 @@ Sample photographs are from Wikimedia Commons, resized to 1280 px wide.
 
 The boxes drawn in the home page detection chapter are hand-annotated ground truth for the street photo, not model output.
 
+The Lab 6 figures of the custom dataset show photos from the jeepney dataset; their authors and licenses are listed in the figure captions and in `python/datasets/jeepney/sources.csv`.
+
 ## Models and data
 
 | Item | Source | License |
 | --- | --- | --- |
 | YOLOv11n | [Ultralytics](https://github.com/ultralytics/ultralytics), exported to ONNX | AGPL-3.0 |
+| YOLOv11n jeepney | Trained in this project from YOLOv11n on the Lab 6 jeepney dataset, exported to ONNX | AGPL-3.0 |
+| Jeepney dataset | 244 photos from Wikimedia Commons, labelled in this project ([python/datasets/jeepney](python/datasets/jeepney/README.md)); each photo's author and license are in its `sources.csv` | CC0, public domain, CC BY and CC BY-SA |
 | DeepLabV3 MobileNetV3-Large | [torchvision](https://pytorch.org/vision/stable/models/deeplabv3.html), COCO with VOC labels, exported to ONNX | BSD-3-Clause |
 | Labeled Faces in the Wild | [University of Massachusetts](http://vis-www.cs.umass.edu/lfw/) via `sklearn.datasets.fetch_lfw_people` | For research and education |
 

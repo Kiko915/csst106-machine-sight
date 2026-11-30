@@ -1,0 +1,25 @@
+Lab 6, Parts 3 and 4: YOLOv11n trained on the jeepney dataset
+Run: python/lab06_train_colab.ipynb on Google Colab (summary.json written by the notebook)
+GPU Tesla T4, Ultralytics 8.4.220, 100 epochs at 640 px, batch 16, seed 106, training took 6.6 min
+Best epoch (validation fitness): 98
+
+val   precision 0.844  recall 0.824  mAP50 0.867  mAP50-95 0.728  inference 7.09 ms/image
+test  precision 1.000  recall 0.987  mAP50 1.000  mAP50-95 0.829  inference 5.97 ms/image
+
+Predictions with best.pt (confidence >= 0.25): test photos, then the site's sample photos
+  jeep_0012.jpg: jeepney 0.94, jeepney 0.46
+  jeep_0072.jpg: jeepney 0.92
+  jeep_0106.jpg: jeepney 0.92
+  jeep_0112.jpg: jeepney 0.94
+  jeep_0113.jpg: jeepney 0.94
+  jeep_0168.jpg: jeepney 0.94
+  jeep_0174.jpg: jeepney 0.96
+  jeep_0184.jpg: jeepney 0.93, jeepney 0.92, jeepney 0.92
+  jeep_0251.jpg: jeepney 0.92, jeepney 0.52
+  jeep_0263.jpg: jeepney 0.91, jeepney 0.26
+  jeep_0274.jpg: jeepney 0.91
+  jeep_0276.jpg: jeepney 0.95, jeepney 0.91, jeepney 0.91
+  crosswalk.jpg: jeepney 0.94
+  night-traffic.jpg: jeepney 0.37
+  pedestrians.jpg: jeepney 0.28
+  street-quezon-city.jpg: jeepney 0.94, jeepney 0.94

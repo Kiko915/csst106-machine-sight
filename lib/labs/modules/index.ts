@@ -164,8 +164,8 @@ const LAB_MODULES: Partial<Record<string, LabModuleDef>> = {
   "yolov11-object-detection": {
     id: "yolo",
     title: "YOLOv11n detection",
-    description: "Pre-trained YOLOv11n (COCO) running in the browser, or your own trained model.",
-    note: "Loads the 10 MB YOLOv11n model on first run. Uses WebGPU when the browser supports it, otherwise WebAssembly. Defaults match Ultralytics predict() (confidence 0.25, IoU 0.7).",
+    description: "Pre-trained YOLOv11n (COCO), the jeepney model trained in Parts 2 to 4, or your own trained model, running in the browser.",
+    note: "Loads the 10 MB model on first run. Uses WebGPU when the browser supports it, otherwise WebAssembly. Defaults match Ultralytics predict() (confidence 0.25, IoU 0.7).",
     assets: [
       {
         key: "model",
@@ -182,6 +182,7 @@ const LAB_MODULES: Partial<Record<string, LabModuleDef>> = {
         default: "pretrained",
         options: [
           { value: "pretrained", label: "YOLOv11n" },
+          { value: "jeepney", label: "YOLOv11n jeepney" },
           { value: "custom", label: "Custom" },
         ],
       },

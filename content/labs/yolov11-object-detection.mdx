@@ -34,7 +34,7 @@ A trained model is evaluated with **precision** (how many detections are correct
 
 ## Workbench
 
-Run YOLOv11n in the browser on images, a video file or the webcam. A custom model exported to ONNX can be loaded here too.
+Run YOLOv11n in the browser on images, a video file or the webcam. Set **Model** to **YOLOv11n jeepney** to run the model trained on the custom dataset in Parts 2 to 4, or to **Custom** to load your own model exported to ONNX.
 
 <Workbench />
 
@@ -47,18 +47,18 @@ Run YOLOv11n in the browser on images, a video file or the webcam. A custom mode
 
 **Part 2, preparing a custom dataset**
 
-3. Collect images of the objects you want to detect.
-4. Annotate them with LabelImg or Roboflow and save the labels in YOLO format.
-5. Organize the files into `images/train`, `images/val`, `labels/train` and `labels/val`, and write `data.yaml`.
+3. Collect images of the objects you want to detect. Here: 300 jeepney photos from Wikimedia Commons, one per upload series (`python/tools/fetch_jeepney_images.py`).
+4. Annotate them with LabelImg or Roboflow and save the labels in YOLO format. Here the boxes were proposed by YOLOv11x and every photo was reviewed and corrected by hand (`python/tools/jeepney_dataset.py`).
+5. Organize the files into `images/train`, `images/val`, `labels/train` and `labels/val`, and write `data.yaml`. A `test` split of 12 photos was also held out for Part 4.
 
 **Part 3, training**
 
-6. Train YOLOv11n on the dataset for 100 epochs at 640 pixels, with the CLI or in Python.
-7. Monitor the loss and accuracy curves in `runs/detect/train`.
+6. Train YOLOv11n on the dataset for 100 epochs at 640 pixels, with the CLI or in Python. Here: `python/lab06_train_colab.ipynb` on a Google Colab T4 GPU.
+7. Monitor the loss and accuracy curves in `runs/detect/train` (here `runs/lab06/jeepney`).
 
 **Part 4, evaluation and use**
 
-8. Validate the best weights on the validation set and record precision, recall and mAP.
+8. Validate the best weights on the validation set and record precision, recall and mAP. Repeat on the held-out test set.
 9. Run the trained model on new images or video. To use it here, export it to ONNX and load it in the workbench.
 
 ### Reference commands
@@ -102,11 +102,86 @@ After the first run, which compiles the WebGPU shaders, inference took about **2
 - **Partly hidden objects.** The car behind the jeepney scored only 0.55, and the people on the sidewalk 0.31, because most of them is hidden.
 - **Duplicate boxes.** In the pedestrian scene one car received two overlapping boxes (0.74 and 0.26). Their IoU stayed below the 0.7 NMS threshold, so both were kept. A lower IoU threshold such as 0.45 would merge them.
 
-### Parts 2 to 4: custom dataset, training and evaluation
+### Part 2: a custom dataset of jeepneys
 
-<Callout kind="todo">
-These parts need your own annotated images, so they are not filled in here. Add: two or three sample images with their boxes from your dataset and a note on the classes and image counts; the training curves (`results.png`) and the validation metrics (precision, recall, mAP50, mAP50-95) from `python/lab06_yolo.py train`; and detections from your trained model on new images. To show the trained model on this site, export it with `python python/lab06_yolo.py export best.pt`, then load the .onnx file in the workbench with the model set to Custom.
-</Callout>
+Part 1 showed the gap a custom model should fill: COCO has no jeepney class, so the pre-trained model calls jeepneys trucks or buses. The custom dataset therefore has one class, **jeepney**.
+
+**Collection.** The photos come from the *Jeepneys* category on Wikimedia Commons, which has freely licensed photos from about 30 provinces and regions. Commons uploads come in numbered series of nearly identical shots, so only one photo was taken from each series. Otherwise near-copies of the same scene would end up in both the training and the validation set and make the validation score look better than it is. 300 photos were downloaded at 960 px wide. The site's own sample photos, and the rest of their series, were left out so they could serve as new test images in Part 4.
+
+**Annotation.** Labelling was model-assisted, the way Roboflow's auto-label works. A large pre-trained detector, YOLOv11x, proposed every car, bus and truck in each photo (1,505 boxes). Then every photo was reviewed by eye on numbered contact sheets:
+
+- 316 proposals that really were jeepneys were kept,
+- 42 boxes were drawn by hand on a coordinate grid, mostly where the proposal covered only the front of a long jeepney, plus a few jeepneys the detector missed entirely,
+- 56 photos were dropped: interiors, close-ups of details, aerial views where the vehicles are tiny, vans and minibuses, modern jeepneys, and near-duplicates of other photos.
+
+The review confirmed the Part 1 finding on a much larger sample. Of the 316 jeepneys the COCO detector proposed, it had labelled **249 as truck, 63 as bus and 4 as car**, and never as anything specific to a jeepney.
+
+Each image has a label file with one line per jeepney, `class_id x_center y_center width height`, normalized to 0 to 1. For example, `jeep_0257.txt` (three jeepneys):
+
+```text
+0 0.763177 0.495417 0.470729 0.550000
+0 0.317500 0.424861 0.357708 0.438889
+0 0.936042 0.411250 0.127500 0.369722
+```
+
+The files are organized as on the lab sheet (`images/{train,val,test}`, `labels/{train,val,test}`) with a `data.yaml` that sets `nc: 1` and `names: ['jeepney']`:
+
+| Split | Images | Jeepneys | Purpose |
+| --- | --- | --- | --- |
+| Train | 186 | 271 | Learning the weights |
+| Validation | 46 | 68 | Checked after every epoch; chooses `best.pt` |
+| Test | 12 | 19 | Held out until the end (Part 4) |
+| **Total** | **244** | **358** | |
+
+Most photos (184) show one jeepney; the rest show up to eight, in terminals and parking lots. Three pairs of photos show the same vehicle (same plate number), and each pair was kept in the same split.
+
+<Figure src="/results/lab06/dataset-samples.jpg" caption="Figure 4. Training images with their labels: single jeepneys from the front, side and rear, a motion-blurred one, and crowded scenes with 2, 3 and 8 jeepneys. Photos: jeep_0030 Judgefloro (public domain); jeep_0104 Exec8 (CC BY-SA 3.0); jeep_0142 Erwin Kreijne (CC BY 3.0); jeep_0164 David Stanley (CC BY 2.0); jeep_0257 and jeep_0034 Judgefloro (CC0), via Wikimedia Commons." />
+
+### Part 3: training
+
+YOLOv11n was trained with `python/lab06_train_colab.ipynb` on a Google Colab T4 GPU, using the settings from the lab sheet: `yolo11n.pt` as the starting point, 100 epochs, 640 px images, batch 16, seed 106. A first attempt on the laptop's CPU (7.4 GB RAM) ran out of memory, so the run was moved to Colab. Training started from the COCO weights, which is transfer learning: the backbone already knows edges, wheels and windows, and only the head's class outputs (80 classes reduced to one) started from scratch, while every layer was fine-tuned. The 100 epochs took **6.6 minutes**.
+
+<Figure src="/results/lab06/train-results.png" caption="Figure 5. Training curves (results.png): box, class and distribution focal losses on the training and validation sets (left), and precision, recall, mAP50 and mAP50-95 on the validation set (right), for each of the 100 epochs." />
+
+- **Losses.** All three training losses fell steadily. The class loss dropped fastest, from 2.74 to 0.27, because telling "jeepney" from "not jeepney" is easier than placing the box exactly. The box loss fell from 0.99 to 0.37.
+- **Accuracy.** Validation mAP50 rose from 0.53 after the first epoch to 0.81 by epoch 25 and about 0.87 from epoch 75 on. The early epochs were unstable, with spikes in the validation loss (the largest at epoch 3, at the end of the learning-rate warm-up, and a smaller one near epoch 32), while the new one-class outputs settled.
+- **Signs of overfitting.** After about epoch 50 the validation losses flattened while the training losses kept falling. The model was starting to fit the training photos more closely than new ones, but the validation mAP did not fall, so 100 epochs did not overtrain it.
+- **Epoch 90.** The training losses drop sharply where Ultralytics turns off mosaic augmentation for the last 10 epochs, so the model trains on whole, unmixed images.
+
+The weights from the epoch with the best validation fitness, epoch 98, were saved as `best.pt`.
+
+### Part 4: evaluation and use
+
+`best.pt` was validated on the validation split and on the 12 test photos it had never seen:
+
+| Split | Images | Jeepneys | Precision | Recall | mAP50 | mAP50-95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Validation | 46 | 68 | 0.844 | 0.824 | 0.867 | 0.728 |
+| Test | 12 | 19 | 1.000 | 0.987 | 1.000 | 0.829 |
+
+- **Precision** is the share of detections that are real jeepneys, and **recall** the share of jeepneys that were found. On the validation set about 84% of detections were correct and about 82% of the 68 jeepneys were found.
+- **mAP50** averages precision over all recall levels, counting a detection as correct when its box overlaps the label with IoU of at least 0.5. At 0.867, precision stays high across most of the recall range.
+- **mAP50-95** averages the same over stricter IoU thresholds, up to 0.95. It is lower (0.728) because a box must then match the label almost exactly, and the ends of a long, partly hidden jeepney are hard to place precisely.
+- **The test set** scored higher, but 12 photos is too small to measure reliably: one wrong box would change precision by about five points. The validation figures are the better estimate of how the model does on new photos.
+
+With the default prediction settings (confidence 0.25), the trained model found **18 of the 19 test jeepneys**. It missed one small, distant yellow jeepney at the back of a queue in `jeep_0276`, and it added one false box at 0.26 on the edge of a red car cut off by the frame in `jeep_0263`. The true jeepneys scored 0.90 to 0.97 when fully visible, and 0.41 and 0.52 when cut off by the frame.
+
+<Figure src="/results/lab06/test-predictions.jpg" caption="Figure 6. The trained model on the 12 held-out test photos: labels in gray, detections in orange. Photos via Wikimedia Commons: jeep_0168 Chinmayisk (CC BY-SA 4.0); jeep_0113 Jorge Láscar (CC BY 2.0); jeep_0012 and jeep_0251 Øyvind Holmstad (CC BY-SA 4.0); jeep_0072 松岡明芳 (CC BY-SA 4.0); jeep_0106 Redscale (CC BY-SA 3.0); jeep_0274 Walter Schärer (CC BY-SA 3.0); jeep_0184 Ramon FVelasquez (CC BY-SA 3.0); jeep_0276 Wolfgang Hägele (CC BY-SA 3.0); jeep_0263 Judgefloro (CC0); jeep_0112 Jonashtand (CC BY-SA 4.0); jeep_0174 Judgefloro (public domain)." />
+
+**New images.** Finally, both models were run on the site's sample photos, which were never part of the dataset. The scores here and in Figures 6 and 7 come from running `best.pt` on the laptop CPU. The Colab GPU run gave the same detections, with scores within 0.05 (`python/outputs/lab06/output.txt`).
+
+| Photo | Pre-trained YOLOv11n (COCO) | Trained on jeepneys |
+| --- | --- | --- |
+| Street, Quezon City | truck 0.87, truck 0.72 for the two jeepneys; bus 0.63 for a yellow truck | jeepney 0.95 and 0.94; the yellow truck is ignored |
+| Crosswalk (Pampanga) | truck 0.85 for the jeepney | jeepney 0.95 |
+| Pedestrians (Amsterdam) | cars, people, motorcycles | 1 false detection, 0.31, on a glass and panelled building front |
+| Night traffic (Pattaya) | 13 cars, a truck, a bus | 1 false detection, 0.36, on a white car seen from behind at night |
+
+<Figure src="/results/lab06/street-coco-vs-jeepney.jpg" caption="Figure 7. The same photo through both models. The COCO model sees two trucks and a bus; the model trained on the custom dataset finds the two jeepneys and correctly ignores the yellow truck behind them." />
+
+In the street photo the trained model found both jeepneys with high confidence and ignored the yellow truck that the COCO model had called a bus. It learned what makes a jeepney a jeepney (the long stainless body, the side windows, the chrome front) rather than just "large vehicle". Its weakness shows in the two foreign photos. Having seen only Philippine streets, and with no other class to fall back on, it gave a weak "jeepney" score to the boxiest things in each photo. Both scores are low, and a confidence threshold of 0.4 would remove them while keeping every jeepney the model found in the test set (the lowest scored 0.41). More training photos without jeepneys (background images) would fix this properly.
+
+**Speed.** The trained model is still YOLOv11n with 2.6 million parameters. Inference took about 6 to 7 ms per image on the Colab T4 GPU and about 70 ms on the laptop CPU. The model was exported to ONNX (`python python/lab06_yolo.py export best.pt`). The exported file gave the same detections as `best.pt` to within 0.01 confidence, and it runs in the workbench above as **YOLOv11n jeepney**.
 
 ## Questions
 
@@ -136,6 +211,4 @@ Detection is harder than classification: the model must localize objects of diff
 
 YOLOv11 is a one-stage detector. One pass of the network predicts a box and 80 class scores at each of 8,400 grid positions, then a confidence threshold and non-maximum suppression reduce them to the final detections. That single pass is what makes it fast. The nano model ran in the browser at about 200 ms per image, and the browser results matched Ultralytics' own output exactly. The pre-trained model found the common classes, cars, people and motorcycles, reliably even at night. Its limits were just as clear. It labelled jeepneys as trucks because COCO has no jeepney class, missed small distant riders, scored partly hidden objects low, and occasionally kept duplicate boxes at the default IoU of 0.7. Object detection goes beyond classification by saying where each object is and counting every instance, but a detector only knows the classes it was trained on. Recognizing local objects such as jeepneys requires training on a custom annotated dataset, the purpose of Parts 2 to 4.
 
-<Callout kind="todo">
-After training your custom model, add one or two sentences on what training involved and how well it detected your classes.
-</Callout>
+Training did exactly that. A dataset of 244 Wikimedia Commons photos with 358 labelled jeepneys was annotated with a large detector's proposals, every one reviewed by hand. On it YOLOv11n was fine-tuned from its COCO weights for 100 epochs, which took under seven minutes on a Colab GPU. The trained model reached precision 0.84, recall 0.82 and mAP50 0.87 on the validation set, and found 18 of the 19 jeepneys in photos it had never seen. On the street photo from Part 1 it called both jeepneys "jeepney" (0.95 and 0.94), where the pre-trained model had called them trucks, and it ignored the yellow truck the pre-trained model had called a bus. Its remaining weakness is the flip side of knowing a single class. On streets outside the Philippines it gave weak jeepney scores to boxy buildings and cars, which background images without jeepneys, or a higher confidence threshold, would remove. Most of the work in a custom detector is in the dataset: collecting varied photos, drawing tight boxes and keeping near-duplicates out of the validation set. Training itself is the short part.

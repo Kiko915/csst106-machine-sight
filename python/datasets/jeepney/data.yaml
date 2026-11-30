@@ -1,0 +1,7 @@
+# Lab 6 custom dataset: jeepneys, one class (COCO has none).
+# No 'path' key: Ultralytics then resolves the folders next to this file.
+train: images/train
+val: images/val
+test: images/test
+nc: 1
+names: ['jeepney']

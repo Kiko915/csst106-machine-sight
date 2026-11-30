@@ -69,17 +69,24 @@ const yolo: LabProcessor = async (input, params, ctx) => {
   const conf = Number(params.conf);
   const iouThr = Number(params.iou);
   const custom = params.model === "custom" && ctx.assets.has("model");
+  // The one-class model trained on the jeepney dataset in Parts 2 to 4
+  const jeepney = params.model === "jeepney";
   const names = custom
     ? String(params.classes || "")
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
-    : COCO;
+    : jeepney
+      ? ["jeepney"]
+      : COCO;
 
   const ort = await getOrt();
   const { session, provider } = custom
     ? await getSession(`custom-${ctx.assets.get("model")!.byteLength}`, ctx.assets.get("model")!)
-    : await getSession("yolo11n", "/models/yolo11n.onnx");
+    : jeepney
+      ? await getSession("yolo11n-jeepney", "/models/yolo11n-jeepney.onnx")
+      : await getSession("yolo11n", "/models/yolo11n.onnx");
+  const modelName = custom ? "Custom model" : jeepney ? "YOLOv11n jeepney" : "YOLOv11n";
 
   const t0 = performance.now();
   const { tensor, r, px, py } = letterbox(input);
@@ -149,11 +156,11 @@ const yolo: LabProcessor = async (input, params, ctx) => {
   return {
     outputs: [
       { label: "Detections", image: annotated },
-      { label: "Report figure", image: figure([{ title: "Input", image: input }, { title: `YOLOv11n: ${dets.length} detections`, image: annotated }], { panelWidth: 560 }) },
+      { label: "Report figure", image: figure([{ title: "Input", image: input }, { title: `${modelName}: ${dets.length} detections`, image: annotated }], { panelWidth: 560 }) },
       { label: "Detection table", image: table },
     ],
     metrics: {
-      Model: custom ? `custom (${nc} classes)` : "YOLOv11n, COCO (80 classes)",
+      Model: custom ? `custom (${nc} classes)` : jeepney ? "YOLOv11n, trained on jeepneys (1 class)" : "YOLOv11n, COCO (80 classes)",
       Provider: provider,
       Detections: dets.length,
       Objects: countText,

@@ -1,0 +1,228 @@
+{
+ "credits": {
+  "dataset-samples": [
+   "jeep_0030: Judgefloro (Public domain)",
+   "jeep_0104: Exec8 (CC BY-SA 3.0)",
+   "jeep_0142: Erwin Kreijne (CC BY 3.0)",
+   "jeep_0164: David Stanley from Nanaimo, Canada (CC BY 2.0)",
+   "jeep_0257: Judgefloro (CC0)",
+   "jeep_0034: Judgefloro (CC0)"
+  ],
+  "test-predictions": [
+   "jeep_0168: Chinmayisk (CC BY-SA 4.0)",
+   "jeep_0113: Jorge Láscar from Melbourne, Australia (CC BY 2.0)",
+   "jeep_0012: Øyvind Holmstad (CC BY-SA 4.0)",
+   "jeep_0251: Øyvind Holmstad (CC BY-SA 4.0)",
+   "jeep_0072: 松岡明芳 (CC BY-SA 4.0)",
+   "jeep_0106: Redscale (Wikipedia Takes Manila participant) (CC BY-SA 3.0)",
+   "jeep_0274: Walter Schärer (CC BY-SA 3.0)",
+   "jeep_0184: Ramon FVelasquez (CC BY-SA 3.0)",
+   "jeep_0276: Wolfgang Hägele (CC BY-SA 3.0)",
+   "jeep_0263: Judgefloro (CC0)",
+   "jeep_0112: Jonashtand (CC BY-SA 4.0)",
+   "jeep_0174: Judgefloro (Public domain)"
+  ]
+ },
+ "test": {
+  "per_image": {
+   "jeep_0168.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.94"
+    ]
+   },
+   "jeep_0113.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.94"
+    ]
+   },
+   "jeep_0012.jpg": {
+    "labelled": 2,
+    "found": 2,
+    "tp": 2,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.94",
+     "0.41"
+    ]
+   },
+   "jeep_0251.jpg": {
+    "labelled": 2,
+    "found": 2,
+    "tp": 2,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.92",
+     "0.52"
+    ]
+   },
+   "jeep_0072.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.91"
+    ]
+   },
+   "jeep_0106.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.92"
+    ]
+   },
+   "jeep_0274.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.92"
+    ]
+   },
+   "jeep_0184.jpg": {
+    "labelled": 3,
+    "found": 3,
+    "tp": 3,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.93",
+     "0.93",
+     "0.92"
+    ]
+   },
+   "jeep_0276.jpg": {
+    "labelled": 4,
+    "found": 3,
+    "tp": 3,
+    "fp": 0,
+    "missed": 1,
+    "scores": [
+     "0.96",
+     "0.91",
+     "0.90"
+    ]
+   },
+   "jeep_0263.jpg": {
+    "labelled": 1,
+    "found": 2,
+    "tp": 1,
+    "fp": 1,
+    "missed": 0,
+    "scores": [
+     "0.92",
+     "0.26"
+    ]
+   },
+   "jeep_0112.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.94"
+    ]
+   },
+   "jeep_0174.jpg": {
+    "labelled": 1,
+    "found": 1,
+    "tp": 1,
+    "fp": 0,
+    "missed": 0,
+    "scores": [
+     "0.97"
+    ]
+   }
+  },
+  "tp": 18,
+  "fp": 1,
+  "missed": 1
+ },
+ "samples": {
+  "Street, Quezon City": {
+   "coco": [
+    "truck 0.87",
+    "truck 0.72",
+    "bus 0.63",
+    "car 0.57",
+    "motorcycle 0.51",
+    "person 0.48",
+    "person 0.33"
+   ],
+   "jeepney": [
+    "jeepney 0.95",
+    "jeepney 0.94"
+   ],
+   "inference_ms": 72.8
+  },
+  "Crosswalk": {
+   "coco": [
+    "truck 0.85",
+    "bus 0.36"
+   ],
+   "jeepney": [
+    "jeepney 0.95"
+   ],
+   "inference_ms": 67.3
+  },
+  "Pedestrians": {
+   "coco": [
+    "car 0.88",
+    "person 0.80",
+    "car 0.74",
+    "person 0.71",
+    "person 0.58",
+    "car 0.52",
+    "motorcycle 0.35",
+    "motorcycle 0.33"
+   ],
+   "jeepney": [
+    "jeepney 0.31"
+   ],
+   "inference_ms": 75.3
+  },
+  "Night traffic": {
+   "coco": [
+    "car 0.73",
+    "car 0.68",
+    "car 0.67",
+    "car 0.65",
+    "car 0.65",
+    "car 0.59",
+    "car 0.58",
+    "car 0.53",
+    "car 0.50",
+    "truck 0.37",
+    "car 0.35",
+    "car 0.31",
+    "car 0.30",
+    "car 0.28",
+    "bus 0.28",
+    "stop sign 0.25"
+   ],
+   "jeepney": [
+    "jeepney 0.36"
+   ],
+   "inference_ms": 62.4
+  }
+ }
+}

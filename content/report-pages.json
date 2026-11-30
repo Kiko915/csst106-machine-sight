@@ -5,5 +5,5 @@
   "surf-feature-detection": 22,
   "pca": 28,
   "yolov11-object-detection": 39,
-  "segmentation": 44
+  "segmentation": 49
 }

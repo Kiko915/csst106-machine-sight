@@ -209,7 +209,7 @@ export const LABS: LabMeta[] = [
       "Evaluate the trained model and interpret precision, recall and mAP.",
     ],
     techniques: ["One-stage detection", "Bounding boxes", "YOLO annotation format", "Training", "Precision, recall, mAP"],
-    tools: ["ONNX Runtime Web", "YOLOv11n (Ultralytics)", "WebGPU / WASM"],
+    tools: ["ONNX Runtime Web", "YOLOv11n (Ultralytics)", "WebGPU / WASM", "Ultralytics training (Python)", "Wikimedia Commons jeepney dataset"],
     inputs: ["image", "video", "webcam"],
     deliverables: [
       "Real-time detection results from the pre-trained YOLOv11n model.",
@@ -219,7 +219,7 @@ export const LABS: LabMeta[] = [
     questions: [
       "What is object detection in computer vision, and how does it differ from image classification? Explain using a real-world example.",
     ],
-    status: "in-progress",
+    status: "complete",
   },
   {
     number: 7,
